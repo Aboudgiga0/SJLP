@@ -1,10 +1,734 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Test</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2f4f">
+<title>Divine Liturgie · Saint-Julien-le-Pauvre</title>
+<!--
+  Fichier unique, sans dépendance externe. Compatible GitHub Pages / Netlify / Cloudflare Pages.
+  GitHub Pages : nommer ce fichier exactement "index.html" (minuscules), le placer à la racine du dépôt,
+  avec "logo.png" (minuscules) à côté. Settings → Pages → Deploy from a branch → main / (root).
+
+  (Optionnel) Proxy personnel Cloudflare Worker – coller ce code dans un Worker puis mettre son URL dans CFG.myProxy
+  ------------------------------------------------------------------
+  export default { async fetch(req){
+    const u=new URL(req.url).searchParams.get("url");
+    if(!u||!/^https:\/\/(feed\.evangelizo\.org|alingilalyawmi\.org|api\.getbible\.net)\//.test(u)) return new Response("bad",{status:400});
+    const r=await fetch(u,{headers:{"User-Agent":"Mozilla/5.0"}});
+    return new Response(await r.text(),{headers:{"Access-Control-Allow-Origin":"*","Content-Type":"text/plain; charset=utf-8","Cache-Control":"max-age=21600"}});
+  }};
+  ------------------------------------------------------------------
+  puis : myProxy: "https://VOTRE-WORKER.workers.dev/?url="
+-->
+<style>
+:root{--navy:#1d2f4f;--gold:#b8902f;--bg:#faf7f0;--card:#fff;--ink:#1b1b1b;--grey:#7a7a7a;--fs:1}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+body.dark{--bg:#14181f;--card:#1d232d;--ink:#ece7dc;--grey:#9aa3ad;--navy:#c9d6ee}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:760px;margin:0 auto;min-height:100vh}
+#err{position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;font:14px/1.4 system-ui,sans-serif}
+#err[hidden]{display:none}
+/* HOME */
+.home{padding:22px 18px 40px;text-align:center}
+.logo{width:210px;height:210px;object-fit:contain;display:block;margin:0 auto 10px;border-radius:50%;background:#fff}
+.ttl{margin:6px 0 16px}
+.ttl div{color:var(--navy);font-weight:bold;line-height:1.35}
+.ttl .t1{font-size:1.15em}.ttl .t2{font-size:1em;font-style:italic}.ttl .t3{font-size:1.2em;font-family:"Noto Naskh Arabic",Tahoma,serif}
+.datebox{background:var(--card);border:1px solid #e3dccb;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.dl{font-size:1.05em;font-weight:bold;color:var(--navy);margin:2px 0}
+.lday{color:var(--gold);font-size:.95em;margin-top:8px;min-height:1.2em}
+.tone{color:var(--grey);font-size:.85em;margin-top:4px}
+.dbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.dbtn button,.dbtn label{border:1px solid var(--navy);background:transparent;color:var(--navy);border-radius:999px;padding:8px 12px;font-size:.88em;display:inline-flex;align-items:center;gap:6px}
+.dbtn button.on{background:var(--navy);color:#fff}
+.dbtn input{border:0;background:transparent;font:inherit;color:inherit;max-width:140px}
+.choose{margin:20px 0 10px;color:var(--navy);font-weight:bold;line-height:1.5}
+.langs{display:grid;gap:10px}
+.langs button{display:flex;align-items:center;gap:12px;justify-content:center;font-size:1.15em;padding:14px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:bold}
+.sym{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 6px;border-radius:7px;font:bold 13px/1 system-ui,sans-serif;color:#fff}
+.s-fr{background:#2f5fb3}.s-en{background:#8a3b3b}.s-ar{background:#1f7a4d}.s-gr{background:#6b4fa0}.s-az{background:#b8902f}.s-la{background:#555}
+.foot{margin-top:26px;font-size:.85em;color:var(--grey);line-height:1.6;border-top:1px solid #e3dccb;padding-top:14px}
+.foot a{color:var(--navy)}
+/* MASS */
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:4px;padding:6px 8px}
+body.dark .bar{background:#0d1118}
+.bar button{background:transparent;border:0;color:#fff;font-size:18px;padding:6px 8px;border-radius:8px}
+.bar .grow{flex:1;text-align:center;font:13px/1.2 system-ui,sans-serif;opacity:.9}
+.page{position:relative;padding:12px 14px 110px;min-height:80vh;overflow:hidden}
+.page::before{content:attr(data-bg);position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);font-size:62vmin;opacity:.06;filter:grayscale(1);pointer-events:none;z-index:0}
+.page>*{position:relative;z-index:1}
+.post{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 12px;margin:4px 0 10px;font:bold 14px/1.3 system-ui,sans-serif}
+.post.S{background:#e3f1e6;color:#1f6b3a;border:1px solid #9fd1ad}
+.post.A{background:#f4ebdf;color:#7a4b1d;border:1px solid #dcc3a0}
+.post small{font-weight:normal;opacity:.8}
+.pulse{animation:pl 1.2s ease-in-out 3}
+@keyframes pl{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(184,144,47,.25)}}
+h2.pt{color:var(--navy);font-size:1.25em;margin:6px 0 12px;text-align:center}
+.blk{background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:14px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.who{display:flex;align-items:center;gap:6px;font:12px/1 system-ui,sans-serif;margin-bottom:6px;color:var(--grey)}
+.who b{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;color:#fff;font-size:13px}
+.rp b{background:#8b1e1e}.rc b{background:#1d4f8b}.rl b{background:#2f7a3c}.rf b{background:#a0761c}
+.main{font-size:calc(1.18em * var(--fs));font-weight:bold;line-height:1.5;margin:0}
+.sec{margin-top:8px;border-top:1px dashed #d9d2c2;padding-top:6px}
+.sec p{margin:4px 0;color:var(--grey);font-size:calc(.86em * var(--fs));line-height:1.45;display:flex;gap:6px;align-items:flex-start}
+.sec p .sym{flex:0 0 auto;transform:scale(.8);transform-origin:top}
+.sec p.az span.tx{color:#9a7424}
+.rub{font-style:italic;color:#8b1e1e;font-size:calc(.9em * var(--fs));text-align:center;margin:10px 0}
+[dir=rtl] .main,[dir=rtl].main{font-family:"Noto Naskh Arabic",Tahoma,serif}
+.rd{background:var(--card);border-radius:14px;padding:14px;margin:12px 0;border-inline-start:4px solid #2f7a3c}
+.rdt{font-weight:bold;color:#2f7a3c;font-size:calc(1.08em * var(--fs));margin-bottom:4px}
+.ref{color:var(--grey);font-size:.85em;margin-bottom:10px}
+.rd p{font-size:calc(1.12em * var(--fs));font-weight:bold;line-height:1.65;margin:0 0 10px}
+.rd sup{color:var(--gold);font-size:.6em;font-weight:normal}
+.warn{background:#fff4e5;color:#7a4b1d;border-radius:12px;padding:12px;text-align:center}
+.warn button,.cta{margin:8px 4px 0;border:0;border-radius:10px;padding:10px 14px;background:var(--navy);color:#fff;font-size:.95em;text-decoration:none;display:inline-block}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
+.nav div{pointer-events:auto;max-width:760px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
+.nav button{width:64px;height:54px;border-radius:16px;border:0;background:var(--navy);color:#fff;font-size:24px}
+.nav button:disabled{opacity:.25}
+.nav span{font:13px system-ui,sans-serif;color:var(--grey)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal>div{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:460px;width:100%;max-height:85vh;overflow:auto}
+.modal h3{margin:0 0 10px;color:var(--navy)}
+.modal .langs button{font-size:1em;padding:12px}
+.lg{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.92em}
+.don{text-align:center}
+.don .box{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.iban{font:bold 15px/1.5 ui-monospace,Menlo,monospace;word-break:break-all}
+.fin{text-align:center;padding-top:20px}
+.fin p{margin:12px 0;font-weight:bold;font-size:calc(1.2em * var(--fs));color:var(--navy)}
+.fin .big{font-size:calc(1.7em * var(--fs));color:#8b1e1e}
+pre.dbg{white-space:pre-wrap;font-size:11px;background:#eee;color:#333;padding:8px;border-radius:8px}
+</style>
 </head>
 <body>
-  <h1>It works!</h1>
+<div id="app"></div>
+<div id="err" hidden></div>
+<script>
+"use strict";
+/* ===================== CONFIGURATION ===================== */
+var CFG = {
+  logo: "logo.png",
+  myProxy: "",                 // ex. "https://melkite.xxx.workers.dev/?url="
+  easter: "gregorian",         // "gregorian" ou "julian"
+  bible: { fr: "ls1910", en: "kjv" },
+  paypal: "",                  // lien PayPal (laisser vide pour masquer)
+  iban: "",                    // IBAN (laisser vide pour masquer)
+  bic: "",
+  holder: "Paroisse Saint-Julien-le-Pauvre"
+};
+var SITE = "https://alingilalyawmi.org/BYA/gospel";
+var EVZ = "https://feed.evangelizo.org/v2/reader.php";
+
+/* ===================== OUTILS ===================== */
+function showErr(m){var e=document.getElementById("err");if(!e)return;e.hidden=false;e.textContent="⚠ "+m;}
+window.addEventListener("error",function(ev){showErr((ev.message||"Erreur")+(ev.lineno?" (ligne "+ev.lineno+")":""));});
+var store={get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},
+           set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+           del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});}
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+function pad(n){return(n<10?"0":"")+n;}
+var DAY=864e5;
+function parisToday(){
+  try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      var o={};p.forEach(function(x){o[x.type]=x.value});return o.year+"-"+o.month+"-"+o.day;}
+  catch(e){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+}
+function toUTC(s){var a=s.split("-").map(Number);return Date.UTC(a[0],a[1]-1,a[2],12);}
+function fromUTC(t){var d=new Date(t);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());}
+function wday(s){return new Date(toUTC(s)).getUTCDay();}
+function nextSunday(s){var w=wday(s);return fromUTC(toUTC(s)+((7-w)%7||7)*DAY);}
+function fmtDate(s,L){var loc={fr:"fr-FR",en:"en-GB",ar:"ar-LB"}[L];
+  try{return new Date(toUTC(s)).toLocaleDateString(loc,{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"});}catch(e){return s;}}
+function dmy(s){var a=s.split("-");return a[2]+"/"+a[1]+"/"+a[0];}
+function gEaster(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da,12);}
+function jEaster(y){var a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,mo=Math.floor((d+e+114)/31),da=((d+e+114)%31)+1;return Date.UTC(y,mo-1,da,12)+13*DAY;}
+function toneOf(s){var t=toUTC(s),y=new Date(t).getUTCFullYear(),E=CFG.easter==="julian"?jEaster:gEaster;
+  var th=E(y)+7*DAY;if(t<th)th=E(y-1)+7*DAY;var w=Math.floor((t-th)/(7*DAY));return (w%8)+1;}
+
+/* ===================== ÉTAT ===================== */
+var S={lang:"fr",page:1,date:parisToday(),fs:store.get("fs")||1,grey:store.get("grey")!==false,dark:!!store.get("dark")};
+var DEBUG=/[?&]debug/.test(location.search);
+
+/* ===================== RÔLES & LIBELLÉS ===================== */
+var ROLE={
+ P:{i:"✠",fr:"P",en:"P",ar:"ك",n:{fr:"Prêtre",en:"Priest",ar:"الكاهن"},c:"rp"},
+ C:{i:"♪",fr:"C",en:"C",ar:"خ",n:{fr:"Chœur et peuple",en:"Choir and people",ar:"الخورس والشعب"},c:"rc"},
+ L:{i:"📖",fr:"L",en:"R",ar:"ق",n:{fr:"Lecteur",en:"Reader",ar:"القارئ"},c:"rl"},
+ F:{i:"👥",fr:"F",en:"A",ar:"ج",n:{fr:"Tous les fidèles",en:"All the faithful",ar:"الجماعة"},c:"rf"}
+};
+var T={
+ choose:{fr:"Choisissez votre langue",en:"Choose your language",ar:"اختر لغتك"},
+ loading:{fr:"Chargement des lectures…",en:"Loading the readings…",ar:"جارٍ تحميل القراءات…"},
+ fail:{fr:"Impossible de charger les lectures de ce jour.",en:"The readings for this day could not be loaded.",ar:"تعذّر تحميل قراءات هذا اليوم."},
+ notr:{fr:"Le texte français de cette lecture n'a pas pu être chargé.",en:"The English text of this reading could not be loaded.",ar:"تعذّر تحميل النص."},
+ retry:{fr:"Réessayer",en:"Try again",ar:"إعادة المحاولة"},
+ open:{fr:"Ouvrir les lectures du jour",en:"Open the readings of the day",ar:"فتح قراءات اليوم"},
+ stand:{fr:"Debout",en:"Stand",ar:"وقوف"},sit:{fr:"Assis",en:"Sit",ar:"جلوس"},
+ standNow:{fr:"Levez-vous",en:"Please stand",ar:"قِفوا"},sitNow:{fr:"Asseyez-vous",en:"Please sit",ar:"اجلسوا"},
+ lang:{fr:"Langue",en:"Language",ar:"اللغة"},
+ tone:{fr:"Ton",en:"Tone",ar:"اللحن"},
+ sundayOnly:{fr:"En semaine : on chante le tropaire du jour ou du saint, selon l'indication du prêtre.",en:"On weekdays: the troparion of the day or of the saint is sung, as indicated by the priest.",ar:"في أيّام الأسبوع: تُرتَّل طروباريّة اليوم أو القدّيس بحسب إرشاد الكاهن."},
+ feast:{fr:"Aux fêtes et aux mémoires des saints, on ajoute leur tropaire propre selon l'indication du prêtre.",en:"On feasts and saints' days, their own troparion is added as indicated by the priest.",ar:"في الأعياد وتذكارات القدّيسين تُضاف طروباريّتهم الخاصّة بحسب إرشاد الكاهن."},
+ resT:{fr:"Tropaire de la Résurrection – ton ",en:"Resurrection troparion – tone ",ar:"طروباريّة القيامة – اللحن "},
+ kont:{fr:"Kondakion",en:"Kontakion",ar:"القنداق"},
+ kin:{fr:"Chant de communion du jour",en:"Communion hymn of the day",ar:"ترنيمة المناولة لهذا اليوم"},
+ feastRep:{fr:"Aux grandes fêtes, le Trisagion est remplacé par :",en:"On great feasts the Trisagion is replaced by:",ar:"في الأعياد الكبرى يُستبدَل التريصاجيون بـ:"},
+ home:{fr:"Accueil",en:"Home",ar:"الرئيسية"}
+};
+
+/* ===================== CONSTRUCTEURS DE BLOCS ===================== */
+function P(fr,en,ar,gr){return{r:"P",fr:fr,en:en,ar:ar,gr:gr};}
+function C(fr,en,ar,gr,az){return{r:"C",fr:fr,en:en,ar:ar,gr:gr,az:az};}
+function Lr(fr,en,ar,gr){return{r:"L",fr:fr,en:en,ar:ar,gr:gr};}
+function F(fr,en,ar,gr,az){return{r:"F",fr:fr,en:en,ar:ar,gr:gr,az:az};}
+function N(fr,en,ar){return{r:"N",fr:fr,en:en,ar:ar};}
+var KE=C("Pitié, Seigneur.","Lord, have mercy.","يا ربّ ارحم.","Kyrié éléïson.","Ya Rabbou rham.");
+var KE3=C("Pitié, Seigneur. (3 fois)","Lord, have mercy. (3 times)","يا ربّ ارحم. (ثلاثاً)","Kyrié éléïson. (3 fois)","Ya Rabbou rham. (x3)");
+var AM=C("Amin.","Amen.","آمين.","Amin.","Amin.");
+var PX=C("Exauce, Seigneur.","Grant this, O Lord.","استجب يا ربّ.","Paraskhou, Kyrié.","Istajib ya Rabb.");
+var SK=C("À toi, Seigneur.","To You, O Lord.","لك يا ربّ.","Si, Kyrié.","Laka ya Rabb.");
+var ES=C("Et à ton esprit.","And with your spirit.","ولروحك.","Kai to pnévmati sou.","Wa li-rouhik.");
+var EM=C("Et avec ton esprit.","And with your spirit.","ومع روحك.","Kai méta tou pnévmatos sou.","Wa ma3a rouhik.");
+
+/* ===================== TROPAIRES DE LA RÉSURRECTION ===================== */
+var RES={
+1:{fr:"La pierre ayant été scellée par les Juifs et les soldats gardant ton corps très pur, tu es ressuscité le troisième jour, ô Sauveur, donnant la vie au monde. C'est pourquoi les Puissances des cieux te clamaient, ô Donateur de vie : Gloire à ta Résurrection, ô Christ ! Gloire à ton Règne ! Gloire à ton dessein de salut, toi seul Ami des hommes !",
+ en:"When the stone had been sealed by the Jews and soldiers were guarding Your most pure Body, You rose on the third day, O Saviour, granting life to the world. Therefore the powers of heaven cried out to You, O Giver of life: Glory to Your Resurrection, O Christ! Glory to Your Kingdom! Glory to Your plan of salvation, O only Lover of mankind!",
+ ar:"إنّ الحجرَ ختمَهُ اليهود، وجسدَكَ الطاهرَ حرسَهُ الجنود، فقمتَ في اليوم الثالث أيّها المخلّص، مانحاً العالمَ الحياة. لذلك قوّاتُ السماوات هتفوا إليك يا واهبَ الحياة: المجدُ لقيامتك أيّها المسيح، المجدُ لملكك، المجدُ لتدبيرك، يا محبَّ البشر وحدك.",
+ gr:"Tou lithou sfrayisthéndos hypo ton Ioudaion, kai stratioton fylassondon to akhrandon sou Soma, anéstis triimeros Sotir, dhoroumenos to kosmo tine zoïne. Dhia touto ai Dhynamis ton ouranon évoon si, Zoodhota: Dhoxa ti Anastasi sou Khristé, dhoxa ti vasilia sou, dhoxa ti ikonomia sou, moné filanthropé.",
+ az:"Inna l-hajara khatamahou l-yahoud, wa jasadaka t-tahira harasahou l-jounoud, fa qumta fi l-yawmi th-thalith ayyouha l-mukhalles, manihan al-3alama l-hayat. Li-dhalika qouwwatou s-samawat hatafou ilayk ya wahiba l-hayat: al-majdou li-qiyamatika ayyouha l-Masih, al-majdou li-moulkik, al-majdou li-tadbirik, ya mouhibba l-bashari wahdak."},
+2:{fr:"Lorsque tu es descendu jusqu'à la mort, ô Vie immortelle, tu as mis à mort l'Enfer par l'éclat de ta divinité ; et lorsque tu as ressuscité les morts des profondeurs de la terre, toutes les Puissances des cieux se sont écriées : Ô Christ notre Dieu, Donateur de vie, gloire à toi !",
+ en:"When You descended to death, O Life immortal, You slew Hades with the splendour of Your Godhead; and when You raised the dead from the depths of the earth, all the powers of heaven cried out: O Giver of life, Christ our God, glory to You!",
+ ar:"لمّا نزلتَ إلى الموت، أيّها الحياةُ الخالدة، حينئذٍ أمتَّ الجحيمَ ببرقِ لاهوتك. وحين أقمتَ الأمواتَ من تحت الثرى، صرخَ نحوكَ جميعُ القوّات السماويّين: أيّها المسيحُ الإله، معطي الحياة، المجدُ لك.",
+ gr:"Oté katilthès pros ton thanaton, i Zoï i athanatos, toté ton Adhine énékrosas ti astrapi tis Théotitos; oté dhé kai tous téthnéotas ék ton katakhthonion anéstisas, pasai ai Dhynamis ton épouranion ékravghazon: Zoodhota Khristé o Théos imon, dhoxa si.",
+ az:"Lamma nazalta ila l-mawt, ayyouha l-hayatou l-khalida, hina'idhin amatta l-jahima bi-barqi lahoutik. Wa hina aqamta l-amwata min tahti th-thara, sarakha nahwaka jami3ou l-qouwwati s-samawiyyin: ayyouha l-Masihou l-Ilah, mou3ti l-hayat, al-majdou lak."},
+3:{fr:"Que les cieux se réjouissent, que la terre exulte, car le Seigneur a déployé la force de son bras ; par la mort il a écrasé la mort, il est devenu le premier-né d'entre les morts ; il nous a délivrés du sein de l'Enfer et il a accordé au monde la grande miséricorde.",
+ en:"Let the heavens rejoice, let the earth be glad, for the Lord has shown strength with His arm. He has trampled down death by death; He has become the first-born of the dead; He has delivered us from the depths of Hades, and has granted the world great mercy.",
+ ar:"لتفرحِ السماويّات، ولتبتهجِ الأرضيّات، لأنّ الربَّ صنعَ عزّاً بساعده، ووطئَ الموتَ بالموت، وصارَ بكرَ الأموات، وأنقذنا من جوفِ الجحيم، ومنحَ العالمَ الرحمةَ العظمى.",
+ gr:"Evfrainaistho ta ourania, aghalliastho ta épiyia, oti époïissé kratos en vrakhioni aftou o Kyrios; épatissé to thanato ton thanaton, prototokos ton nékron éyénéto; ék kilias Adhou érrysato imas, kai paréskhé to kosmo to mégha éléos.",
+ az:"Litafrahi s-samawiyyat, wa litabtahiji l-ardiyyat, li'anna r-Rabba sana3a 3izzan bi-sa3idih, wa wati'a l-mawta bil-mawt, wa sara bikra l-amwat, wa anqadhana min jawfi l-jahim, wa manaha l-3alama r-rahmata l-3uzma."},
+4:{fr:"Ayant appris de l'Ange la joyeuse annonce de la Résurrection et rejetant la condamnation ancestrale, les femmes disciples du Seigneur dirent avec fierté aux Apôtres : La mort est dépouillée, le Christ Dieu est ressuscité, accordant au monde la grande miséricorde !",
+ en:"When the women disciples of the Lord learned from the Angel the joyous message of the Resurrection, they cast away the ancestral curse and proudly told the Apostles: Death is overthrown! Christ God is risen, granting the world great mercy!",
+ ar:"إنّ تلميذاتِ الربّ عرفنَ من الملاك بشرى القيامةِ البهجة، وطرحنَ القضاءَ الجدّيّ، وخاطبنَ الرسلَ مفتخراتٍ وقائلات: سُبيَ الموت، وقامَ المسيحُ الإله، ومنحَ العالمَ الرحمةَ العظمى.",
+ gr:"To faidhron tis Anastaséos kyrighma, ék tou Anguélou mathousai ai tou Kyriou mathitriai, kai tine proghonikine apofasine aporripsasai, tis Apostolis kafkhoménai éléghon: Eskylefté o thanatos, ighérthi Khristos o Théos, dhoroumenos to kosmo to mégha éléos.",
+ az:"Inna tilmidhati r-Rabb 3arafna mina l-malak boushra l-qiyamati l-bahija, wa tarahna l-qada'a l-jaddi, wa khatabna r-rousoula moftakhiratin wa qa'ilat: subiya l-mawt, wa qama l-Masihou l-Ilah, wa manaha l-3alama r-rahmata l-3uzma."},
+5:{fr:"Fidèles, chantons et adorons le Verbe, coéternel au Père et à l'Esprit, né de la Vierge pour notre salut ; car il a bien voulu monter sur la croix dans sa chair, endurer la mort et ressusciter les morts par sa glorieuse Résurrection.",
+ en:"Let us, the faithful, praise and worship the Word, co-eternal with the Father and the Spirit, born of the Virgin for our salvation; for He willed to be lifted up on the Cross in the flesh, to endure death, and to raise the dead by His glorious Resurrection.",
+ ar:"لننشدْ نحن المؤمنين ونسجدْ للكلمة، الأزليِّ مع الآب والروح، المولودِ من العذراء لخلاصنا، لأنّه سُرَّ بالجسد أن يعلوَ على الصليب، ويحتملَ الموت، ويُنهضَ الموتى بقيامته المجيدة.",
+ gr:"Ton synanarkhon Loghon Patri kai Pnévmati, ton ék Parthénou tekhthénda is sotirian imon, anymnissomen pisti kai proskynissomen; oti ivdhokissé sarki anelthin én to Stavro, kai thanaton hypominai, kai éyirai tous téthnéotas, én ti éndhoxo Anastasi aftou.",
+ az:"Linunshid nahnou l-mou'minin wa nasjoud lil-Kalima, al-azaliyyi ma3a l-Abi war-Rouh, al-mawloudi mina l-3adhra' li-khalasina, li'annahou surra bil-jasad an ya3louwa 3ala s-salib, wa yahtamila l-mawt, wa younhida l-mawta bi-qiyamatihi l-majida."},
+6:{fr:"Les Puissances angéliques apparurent sur ton tombeau, et les gardes devinrent comme morts ; Marie se tenait près du sépulcre, cherchant ton corps très pur. Tu as dépouillé l'Enfer sans être éprouvé par lui ; tu es allé à la rencontre de la Vierge, accordant la vie. Ô toi qui es ressuscité d'entre les morts, Seigneur, gloire à toi !",
+ en:"Angelic powers appeared at Your tomb, and the guards became as dead men. Mary stood by Your grave, seeking Your most pure Body. You despoiled Hades without being tempted by it; You came to meet the Virgin, granting life. O Lord, who rose from the dead, glory to You!",
+ ar:"إنّ القوّاتِ الملائكيّة ظهرت على قبرك، والحرّاسَ صاروا كالأموات، ومريمَ وقفت عند القبر طالبةً جسدَكَ الطاهر. فسبيتَ الجحيمَ ولم تُجرَّبْ منها، وصادفتَ البتولَ مانحاً الحياة. فيا من قامَ من بين الأموات، يا ربُّ المجدُ لك.",
+ gr:"Anguélikai Dhynamis épi to mnima sou, kai i fylassondès apénékrothissan; kai istato Maria én to tafo, zitousa to akhrandon sou Soma. Eskyléfsas ton Adhine, mi pirasthis hyp' aftou; hypindissas ti Parthéno, dhoroumenos tine zoïne. O anastas ék ton nékron, Kyrié dhoxa si.",
+ az:"Inna l-qouwwati l-mala'ikiyya zaharat 3ala qabrik, wal-hurrasa saarou kal-amwat, wa Maryama waqafat 3inda l-qabr taalibatan jasadaka t-tahir. Fa sabayta l-jahima wa lam toujarrab minha, wa saadafta l-batoula manihan al-hayat. Fa ya man qama min bayni l-amwat, ya Rabbou l-majdou lak."},
+7:{fr:"Par ta croix tu as détruit la mort, tu as ouvert au larron le Paradis ; tu as changé en joie les larmes des myrophores, et tu as ordonné à tes Apôtres de proclamer que tu es ressuscité, ô Christ Dieu, accordant au monde la grande miséricorde.",
+ en:"By Your Cross You destroyed death; to the thief You opened Paradise; for the myrrh-bearers You changed weeping into joy; and You commanded Your Apostles to proclaim that You are risen, O Christ God, granting the world great mercy.",
+ ar:"لاشيتَ بصليبك الموت، وفتحتَ للّصّ الفردوس، وحوّلتَ نوحَ حاملاتِ الطيب، وأمرتَ رسلَكَ أن يكرزوا بأنّك قد قمتَ أيّها المسيحُ الإله، مانحاً العالمَ الرحمةَ العظمى.",
+ gr:"Katélysas to Stavro sou ton thanaton, inixas to listi ton Paradhison; ton Myroforon ton thrinon métévalès, kai tis sis Apostolis kirittin épétaxas, oti anéstis Khristé o Théos, parékhon to kosmo to mégha éléos.",
+ az:"Lashayta bi-salibika l-mawt, wa fatahta lil-liss al-firdaws, wa hawwalta nawha hamilati t-tib, wa amarta rousolaka an yakrizou bi-annaka qad qumta ayyouha l-Masihou l-Ilah, manihan al-3alama r-rahmata l-3uzma."},
+8:{fr:"Tu es descendu des hauteurs, ô Miséricordieux, tu as accepté la sépulture de trois jours pour nous délivrer des passions. Ô notre Vie et notre Résurrection, Seigneur, gloire à toi !",
+ en:"You descended from on high, O Merciful One; You accepted the three-day burial to free us from our passions. O Lord, our Life and our Resurrection, glory to You!",
+ ar:"انحدرتَ من العلاء يا متحنّن، وقبلتَ الدفنَ ذا الثلاثة الأيّام، لكي تعتقَنا من الآلام. فيا حياتَنا وقيامتَنا، يا ربُّ المجدُ لك.",
+ gr:"Ex hypsous katilthès o évsplankhnos, tafine katédhéxo triiméron, ina imas éléfthérossis ton pathon. I Zoï kai i Anastasis imon, Kyrié dhoxa si.",
+ az:"Inhadarta mina l-3ala' ya moutahannin, wa qabilta d-dafna dha th-thalathati l-ayyam, likay tu3tiqana mina l-alam. Fa ya hayatana wa qiyamatana, ya Rabbou l-majdou lak."}
+};
+
+/* ===================== CHANTS DE COMMUNION (0 = dimanche) ===================== */
+var KIN=[
+ C("Louez le Seigneur du haut des cieux, louez-le dans les hauteurs. Allilouïa.","Praise the Lord from the heavens, praise Him in the highest. Alleluia.","سبّحوا الربَّ من السماوات، سبّحوه في الأعالي. هلّلويا.","Ainité ton Kyrion ék ton ouranon, ainité afton èn dis hypsistis. Allilouïa.","Sabbihou r-Rabba mina s-samawat, sabbihouhou fil-a3ali. Halleluya."),
+ C("Il fait de ses anges des esprits, de ses serviteurs une flamme de feu. Allilouïa.","He makes His angels spirits, and His ministers a flame of fire. Alleluia.","الصانعُ ملائكتَه أرواحاً، وخدّامَه لهيبَ نار. هلّلويا.","O poïon tous Anguélous aftou pnévmata, kai tous litourghous aftou pyros flogha. Allilouïa.","As-sani3ou mala'ikatahou arwahan, wa khouddamahou lahiba nar. Halleluya."),
+ C("Le juste sera en mémoire éternelle, il ne craindra pas l'annonce du malheur. Allilouïa.","The righteous shall be in everlasting remembrance; he shall not fear evil tidings. Alleluia.","ذكرُ الصدّيق يدومُ إلى الأبد، ومن خبرِ السوءِ لا يخاف. هلّلويا.","Is mnimosynon aionion éstai dhikaios; apo akoïs poniras ou fovithissétai. Allilouïa.","Dhikrou s-siddiqi yadoumou ila l-abad, wa min khabari s-sou'i la yakhaf. Halleluya."),
+ C("J'élèverai la coupe du salut, j'invoquerai le nom du Seigneur. Allilouïa.","I will take the cup of salvation and call upon the name of the Lord. Alleluia.","كأسَ الخلاص أقبل، وباسمِ الربّ أدعو. هلّلويا.","Potirion sotiriou lipsomai kai to onoma Kyriou épikalessomai. Allilouïa.","Ka'sa l-khalasi aqbal, wa bismi r-Rabbi ad3ou. Halleluya."),
+ C("Par toute la terre a retenti leur message, leur parole jusqu'aux limites du monde. Allilouïa.","Their voice has gone out into all the earth, and their words to the ends of the world. Alleluia.","في كلّ الأرض ذاعَ منطقُهم، وإلى أقاصي المسكونة كلامُهم. هلّلويا.","Is pasan tine yine éxilthèn o fthonghos afton kai is ta pérata tis ikouménis ta rimata afton. Allilouïa.","Fi kulli l-ardi dha3a mantiqouhoum, wa ila aqasi l-maskouna kalamouhoum. Halleluya."),
+ C("Tu as opéré le salut au milieu de la terre, ô Christ notre Dieu. Allilouïa.","You have worked salvation in the midst of the earth, O Christ our God. Alleluia.","خلاصاً صنعتَ في وسط الأرض أيّها المسيحُ الإله. هلّلويا.","Sotirian irghaso èn méso tis yis, Khristé o Théos. Allilouïa.","Khalasan sana3ta fi wasati l-ard, ayyouha l-Masihou l-Ilah. Halleluya."),
+ C("Heureux ceux que tu as élus et admis, Seigneur ; leur souvenir demeure d'âge en âge. Allilouïa.","Blessed are those whom You have chosen and taken, O Lord; their remembrance is from generation to generation. Alleluia.","طوبى لمن اخترتَهم وقبلتَهم، ليسكنوا في ديارك يا ربّ. هلّلويا.","Makarii ous éxéléxo kai prosélavou, Kyrié, kai to mnimosynon afton is yénéan kai yénéan. Allilouïa.","Touba liman-khtartahoum wa qabiltahoum, liyaskounou fi diyarika ya Rabb. Halleluya.")
+];
+
+/* ===================== TEXTE DE LA LITURGIE ===================== */
+var PAGES=[
+/* 1 */ {t:{fr:"Bénédiction initiale",en:"Opening blessing",ar:"البركة الافتتاحيّة"},p:"S",bg:"☦",b:[
+ P("Roi céleste, Consolateur, Esprit de vérité, partout présent et remplissant tout, trésor des biens et dispensateur de vie, viens, Dieu bon, et habite en nous, purifie-nous de toute souillure, et sauve nos âmes.",
+   "Heavenly King, Comforter, Spirit of truth, everywhere present and filling all things, Treasury of blessings and Giver of life: come, O Good One, dwell in us, cleanse us from every stain, and save our souls.",
+   "أيّها الملكُ السماويّ، المعزّي، روحُ الحقّ، الحاضرُ في كلّ مكان والمالئُ الكلّ، كنزُ الصالحات ورازقُ الحياة، هلمَّ واسكنْ فينا، وطهّرنا من كلّ دنس، وخلّصْ أيّها الصالحُ نفوسَنا.",
+   "Vasiléf ourané, Paraklité, to Pnevma tis alithias, o pantakhou paron kai ta panta pliron, o thissavros ton aghathon kai zoïs khorighos, élthé kai skinosson èn imin, kai katharisson imas apo pasis kilidhos, kai sosson, Aghathé, tas psykhas imon."),
+ P("Gloire à Dieu (+) au plus haut des cieux, paix sur la terre et bienveillance parmi les hommes. (2 fois)","Glory to God (+) in the highest, and on earth peace, good will among men. (twice)","المجدُ لله (+) في العُلى، وعلى الأرض السلام، وفي الناس المسرّة. (مرّتين)","Dhoxa èn hypsistis Théo, kai épi yis irini, èn anthropis évdhokia. (2 fois)"),
+ P("Seigneur (+), tu ouvriras mes lèvres, et ma bouche annoncera ta louange.","O Lord (+), open my lips, and my mouth shall declare Your praise.","يا ربُّ (+) افتحْ شفتيّ، فيُذيعَ فمي تسبيحَك.","Kyrié, ta khili mou anixis, kai to stoma mou anangéli tine énessine sou."),
+ P("Béni soit le règne du Père (+), du Fils et du Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","Blessed is the Kingdom of the Father (+), and of the Son, and of the Holy Spirit, now and always and for ever and ever.","مباركةٌ مملكةُ الآب (+) والابن والروح القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Evloyiméni i vasilia tou Patros, kai tou Yiou kai tou Ayiou Pnévmatos, nyn kai a'i kai is tous aionas ton aionon."),
+ AM]},
+/* 2 */ {t:{fr:"Grande litanie (1)",en:"Great Litany (1)",ar:"الطلبة السلاميّة الكبرى (1)"},p:"A",bg:"🕊",b:[
+ P("En paix, prions le Seigneur.","In peace, let us pray to the Lord.","بسلامٍ إلى الربّ نطلب.","En irini tou Kyriou dhé'ithomen."),KE,
+ P("Pour la paix d'en haut et le salut de nos âmes, prions le Seigneur.","For the peace from above and for the salvation of our souls, let us pray to the Lord.","لأجل السلام العلويّ وخلاص نفوسنا، إلى الربّ نطلب.","Hyper tis anothen irinis kai tis sotirias tom bsykhon imon tou Kyriou dhé'ithomen."),KE,
+ P("Pour la paix du monde entier, pour la prospérité des saintes Églises de Dieu et pour l'union de tous, prions le Seigneur.","For the peace of the whole world, for the stability of the holy Churches of God, and for the union of all, let us pray to the Lord.","لأجل سلام العالم أجمع، وثبات كنائس الله المقدّسة، واتّحاد الجميع، إلى الربّ نطلب.","Hyper tis irinis tou symbandos kozmou, efstathias ton ayion tou Théou Eklision, kai tis tom bandon énoséos tou Kyriou dhé'ithomen."),KE,
+ P("Pour cette sainte maison et pour ceux qui y pénètrent avec foi, piété et crainte de Dieu, prions le Seigneur.","For this holy house and for those who enter it with faith, reverence and the fear of God, let us pray to the Lord.","لأجل هذا البيت المقدّس، والداخلين إليه بإيمانٍ وورعٍ ومخافة الله، إلى الربّ نطلب.","Hyper tou ayiou ikou toutou, kai ton méta pistéos, evlavias, kai fovou Théou isiondon én afto, tou Kyriou dhé'ithomen."),KE,
+ P("Pour notre bienheureux patriarche (ou archevêque) N., le vénérable ordre des prêtres et des diacres-serviteurs dans le Christ, pour tout le clergé et le peuple, prions le Seigneur.","For our most blessed Patriarch (or Archbishop) N., for the honourable order of priests and the deacons in Christ, for all the clergy and the people, let us pray to the Lord.","لأجل أبينا وبطريركنا (فلان) المغبوط، وكهنته المكرّمين، والشمامسة الخدّام بالمسيح، وجميع الإكليروس والشعب، إلى الربّ نطلب.","Hyper tou makariotatou Patriarkhou imon N., tou timiou presvitériou, tis èn Khristo diakonias, pandos tou klirou kai tou laou, tou Kyriou dhé'ithomen."),KE,
+ P("Pour nos gouvernants, pour leur conseil et leur armée, afin qu'ils soient aidés dans toute œuvre bonne, prions le Seigneur.","For our civil authorities, their councils and armed forces, that they may be helped in every good work, let us pray to the Lord.","لأجل حكّامنا ومساعديهم وجنودهم، ولأجل مؤازرتهم في كلّ عملٍ صالح، إلى الربّ نطلب.","Hyper ton arkhondon imon, pandos tou palatiou kai tou stratopédhou afton, tou Kyriou dhé'ithomen."),KE]},
+/* 3 */ {t:{fr:"Grande litanie (2)",en:"Great Litany (2)",ar:"الطلبة السلاميّة الكبرى (2)"},p:"A",bg:"🕊",b:[
+ P("Pour cette ville, pour toute ville et village, et pour les fidèles qui y demeurent, prions le Seigneur.","For this city, for every city and village, and for the faithful who dwell in them, let us pray to the Lord.","لأجل هذه المدينة، وكلّ مدينةٍ وقرية، والمؤمنين الساكنين فيها، إلى الربّ نطلب.","Hyper tis poléos taftis, pasis poléos, khoras, kai tom bisti ikoundon èn aftais, tou Kyriou dhé'ithomen."),KE,
+ P("Pour la salubrité de l'air, l'abondance des fruits de la terre et pour des temps de paix, prions le Seigneur.","For seasonable weather, for an abundance of the fruits of the earth, and for peaceful times, let us pray to the Lord.","لأجل اعتدال الأهوية، ووفرة غلال الأرض، وأزمنةٍ سلاميّة، إلى الربّ نطلب.","Hyper éfkrasias aéron, évforias ton karpon tis yis, kai kairon irinikon, tou Kyriou dhé'ithomen."),KE,
+ P("Pour ceux qui voyagent par voie de mer, de terre et d'air, pour les malades, pour ceux qui souffrent, pour les prisonniers et pour leur salut à tous, prions le Seigneur.","For those who travel by sea, by land and by air, for the sick, the suffering, the captives, and for their salvation, let us pray to the Lord.","لأجل المسافرين في البحر والبرّ والجوّ، والمرضى والمتعبين والأسرى، ولأجل خلاصهم، إلى الربّ نطلب.","Hyper pléondon, odhiporoundon, nosoundon, kamnondon, aikhmaloton, kai tis sotirias afton, tou Kyriou dhé'ithomen."),KE,
+ P("Pour que nous soyons délivrés de toute affliction, colère, péril et nécessité, prions le Seigneur.","That we may be delivered from all affliction, wrath, danger and need, let us pray to the Lord.","لأجل نجاتنا من كلّ ضيقٍ وغضبٍ وخطرٍ وشدّة، إلى الربّ نطلب.","Hyper tou rysthinai imas apo pasis thlipséos, oryis, kindhynou kai anankis, tou Kyriou dhé'ithomen."),KE,
+ P("Secours-nous, sauve-nous, aie pitié de nous, garde-nous, ô Dieu, par ta grâce.","Help us, save us, have mercy on us, and protect us, O God, by Your grace.","أعضدْنا وخلّصْنا وارحمْنا واحفظْنا يا الله بنعمتك.","Andilavou, sosson, éléïsson, kai dhiafylaxon imas, o Théos, ti si khariti."),KE,
+ P("Faisant mémoire de Notre Dame, la toute-sainte, immaculée, bénie par-dessus tout, glorieuse, Mère de Dieu et toujours Vierge Marie (+), ainsi que de tous les saints, confions-nous nous-mêmes, confions-nous les uns les autres, et confions toute notre vie au Christ (+) notre Dieu.","Remembering our all-holy, most pure, most blessed and glorious Lady, the Mother of God and ever-virgin Mary (+), with all the saints, let us commend ourselves, one another and our whole life to Christ (+) our God.","لنذكرْ سيّدتَنا الكاملةَ القداسة، الطاهرة، الفائقةَ البركات، المجيدة، والدةَ الإله الدائمةَ البتوليّة مريم (+)، وجميعَ القدّيسين، ولنودعِ المسيحَ الإله (+) ذواتِنا وبعضُنا بعضاً وحياتَنا كلَّها.","Tis panayias akhrandou, hyperévloyiménis, éndhoxou Dhespinis imon Théotokou kai a'iparthénou Marias, méta pandon ton ayion mnimonévsandès, éaftous kai allilous kai pasan tine zoïne imon Khristo to Théo parathométha."),SK,
+ P("Seigneur notre Dieu, dont la puissance est incomparable, la gloire incompréhensible, la pitié infinie, ineffable l'amour pour les hommes, toi, Maître, jette, dans ta bonté, un regard sur nous et sur cette sainte maison. Répands sur nous et sur ceux qui prient avec nous l'abondance de ta miséricorde et de ta tendresse.","O Lord our God, whose power is beyond compare, whose glory is incomprehensible, whose mercy is boundless and whose love for mankind is inexpressible: look down, O Master, in Your tender compassion, on us and on this holy house, and pour out on us and on those who pray with us the riches of Your mercy and compassion.","أيّها الربُّ إلهُنا، يا من عزّتُه لا تُقاس، ومجدُه لا يُدرَك، ورحمتُه لا تُحَدّ، ومحبّتُه للبشر لا يُعبَّر عنها، أنت أيّها السيّد، بحسب تحنّنك، انظرْ إلينا وإلى هذا البيت المقدّس، وأفِضْ علينا وعلى المصلّين معنا غنى مراحمك ورأفتك."),
+ P("Car à toi convient toute gloire, honneur et adoration, Père (+), Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","For to You belong all glory, honour and worship, Father (+), Son and Holy Spirit, now and always and for ever and ever.","لأنّه لك ينبغي كلُّ مجدٍ وإكرامٍ وسجود، أيّها الآبُ (+) والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Oti prépi si pasa dhoxa, timi, kai proskynissis, to Patri, kai to Yio, kai to Ayio Pnévmati, nyn kai a'i, kai is tous aionas ton aionon."),AM]},
+/* 4 */ {t:{fr:"Prières des antiennes",en:"Prayers of the Antiphons",ar:"صلوات الأنتيفونات"},p:"A",bg:"✝",b:[
+ P("Seigneur notre Dieu, sauve ton peuple, bénis ton héritage. Garde en paix ton Église tout entière. Sanctifie ceux qui aiment la beauté de ta maison ; par ta divine puissance, donne-leur en retour ta gloire, et ne nous abandonne pas, ô Dieu, nous qui espérons en toi.","O Lord our God, save Your people and bless Your inheritance; preserve in peace the fullness of Your Church; sanctify those who love the beauty of Your house; glorify them in return by Your divine power, and do not forsake us who hope in You.","أيّها الربُّ إلهُنا، خلّصْ شعبَك وباركْ ميراثك، احفظْ ملءَ كنيستك بسلام، قدّسِ الذين يحبّون جمالَ بيتك، وأنت مجّدْهم بقوّتك الإلهيّة، ولا تخذلْنا نحن المتّكلين عليك."),
+ P("Car à toi revient la puissance, à toi conviennent le règne, la force et la gloire, Père (+), Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","For Yours is the might, and Yours are the Kingdom, the power and the glory, Father (+), Son and Holy Spirit, now and always and for ever and ever.","لأنّ لك العزّة، ولك المُلكُ والقدرةُ والمجد، أيّها الآبُ (+) والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Oti son to kratos, kai sou éstine i vasilia, kai i dhynamis, kai i dhoxa, tou Patros, kai tou Yiou kai tou Ayiou Pnévmatos, nyn kai a'i kai is tous aionas ton aionon."),AM,
+ P("Toi qui nous as accordé ces prières communes et unanimes, toi qui as promis, quand deux ou trois se réuniraient pour invoquer ton Nom, d'exaucer leurs demandes, exauce, en ce moment encore, les demandes de tes serviteurs selon qu'il leur est utile ; donne-nous, en cette vie, la connaissance de ta vérité, et, dans le siècle futur, la vie éternelle.","You have given us grace to offer these common prayers with one accord, and have promised to grant the requests of two or three gathered in Your Name: fulfil now the petitions of Your servants as is good for them, granting us in this world the knowledge of Your truth, and in the world to come life everlasting.","يا من منحَنا هذه الصلواتِ العامّةَ المتّفقة، ووعدَ أن يُجيبَ طلباتِ اثنين أو ثلاثة إذا اجتمعوا باسمه، أنت الآن أيضاً أتممْ طلباتِ عبيدك بما يوافقهم، مانحاً إيّانا في هذا الدهر معرفةَ حقّك، وفي الدهر الآتي الحياةَ الأبديّة."),
+ P("Car tu es un Dieu bon et ami des hommes, et nous te rendons gloire, Père (+), Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","For You are a good God who loves mankind, and we give glory to You, Father (+), Son and Holy Spirit, now and always and for ever and ever.","لأنّك إلهٌ صالحٌ ومحبٌّ للبشر، وإليك نرفعُ المجد، أيّها الآبُ (+) والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Oti aghathos kai filanthropos Théos hyparkhis kai si tine dhoxan anapèmbomen, to Patri, kai to Yio, kai to Ayio Pnévmati, nyn kai a'i kai is tous aionas ton aionon."),AM]},
+/* 5 */ {t:{fr:"Antiennes",en:"Antiphons",ar:"الأنتيفونات"},p:"S",bg:"🕯",b:[
+ Lr("Acclamez Dieu, toute la terre. Chantez à la gloire de son saint nom, rendez-lui sa louange de gloire.","Shout with joy to God, all the earth; sing to the glory of His holy name; give glory to His praise.","هلّلوا لله يا جميعَ الأرض، رنّموا لمجد اسمه، أعطوا مجداً لتسبحته.","Alalaxaté to Théo pasa i yi, psalaté dhi to onomati aftou, dhoté dhoxan èn énessi aftou."),
+ C("Par les prières de la Mère de Dieu, ô Sauveur, sauve-nous.","Through the prayers of the Mother of God, O Saviour, save us.","بشفاعات والدة الإله، يا مخلّصُ خلّصْنا.","Tais presviais tis Théotokou, Sotér, sosson imas.","Bi-shafa3ati Walidati l-Ilah, ya Moukhallisou khallisna."),
+ C("Ô Fils unique et Verbe de Dieu, toi, l'Immortel qui as daigné, pour notre salut, prendre chair de la sainte Mère de Dieu et toujours Vierge Marie, devenant homme sans changer, toi, Christ Dieu, qui, mis en croix, par la mort as écrasé la mort, toi, l'une des personnes de la Sainte Trinité, glorifié avec le Père et le Saint-Esprit, sauve-nous !",
+   "O only-begotten Son and Word of God, You who are immortal and yet for our salvation willed to take flesh of the holy Mother of God and ever-virgin Mary, and without change became man; You were crucified, O Christ God, trampling down death by death; You, One of the Holy Trinity, glorified with the Father and the Holy Spirit, save us!",
+   "يا كلمةَ الله، الابنَ الوحيد، الذي لا يموت، لقد رضيتَ من أجل خلاصنا أن تتجسّدَ من والدة الإله القدّيسة مريم الدائمة البتوليّة، فتأنّستَ بغير استحالة، وصُلبتَ أيّها المسيحُ الإله، وبالموت وطئتَ الموت. أنتَ أحدُ الثالوث القدّوس، الممجَّدُ مع الآب والروح القدس، خلّصْنا.",
+   "O monoyénis Yios kai Loghos tou Théou, athanatos hyparkhon, kai katadhéxamenos dhia tine imétéran sotirian, sarkothinai ék tis ayias Théotokou kai a'iparthénou Marias, atréptos énanthropissas, stavrothis té, Khristé o Théos, thanato thanaton patissas, is on tis ayias Triadhos, syndhoxazomenos to Patri kai to Ayio Pnévmati, sosson imas.",
+   "Ya Kalimata llah, al-Ibna l-wahid, alladhi la yamout, laqad radita min ajli khalasina an tatajassada min Walidati l-Ilah al-qiddisa Maryam ad-da'imati l-batouliyya, fa ta'annasta bi-ghayri stihala, wa soulibta ayyouha l-Masihou l-Ilah, wa bil-mawti wati'ta l-mawt. Anta ahadou th-Thalouthi l-Qouddous, al-moumajjadou ma3a l-Abi war-Rouhi l-Qoudous, khallisna.")]},
+/* 6 */ {t:{fr:"Petite Entrée et tropaires",en:"Little Entrance and troparia",ar:"الدخول الصغير والطروباريّات"},p:"S",bg:"📖",fn:pageEntrance},
+/* 7 */ {t:{fr:"Trisagion",en:"Trisagion",ar:"التريصاجيون (قدّوس الله)"},p:"S",bg:"👼",b:[
+ P("Car tu es Saint, ô notre Dieu, et nous te rendons gloire, Père (+), Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","For You are holy, O our God, and we give glory to You, Father (+), Son and Holy Spirit, now and always and for ever and ever.","لأنّك قدّوسٌ أنت يا إلهَنا، وإليك نرفعُ المجد، أيّها الآبُ (+) والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Oti ayios i, o Théos imon, kai si tine dhoxan anapèmbomen, to Patri, kai to Yio, kai to Ayio Pnévmati, nyn kai a'i, kai is tous aionas ton aionon."),AM,
+ C("Saint est Dieu, Saint est le Puissant, Saint est l'Immortel, aie pitié de nous. (3 fois)\nGloire au Père, au Fils et au Saint-Esprit, maintenant et à jamais, dans les siècles des siècles. Amin.\nSaint est l'Immortel, aie pitié de nous.\nSaint est Dieu, Saint est le Puissant, Saint est l'Immortel, aie pitié de nous.",
+   "Holy God, Holy Mighty, Holy Immortal, have mercy on us. (3 times)\nGlory to the Father and to the Son and to the Holy Spirit, now and always and for ever and ever. Amen.\nHoly Immortal, have mercy on us.\nHoly God, Holy Mighty, Holy Immortal, have mercy on us.",
+   "قدّوسُ الله، قدّوسُ القويّ، قدّوسُ الذي لا يموت، ارحمْنا. (ثلاثاً)\nالمجدُ للآب والابن والروح القدس، الآن وكلَّ أوان وإلى دهر الداهرين. آمين.\nقدّوسُ الذي لا يموت، ارحمْنا.\nقدّوسُ الله، قدّوسُ القويّ، قدّوسُ الذي لا يموت، ارحمْنا.",
+   "Ayios o Théos, Ayios iskhyros, Ayios athanatos, éléïsson imas. (3 fois)\nDhoxa Patri, kai Yio, kai Ayio Pnévmati. Kai nyn kai a'i, kai is tous aionas ton aionon. Amin.\nAyios athanatos, éléïsson imas.\nAyios o Théos, Ayios iskhyros, Ayios athanatos, éléïsson imas.",
+   "Qouddousoun-llah, qouddousoun-l-qawi, qouddousoun-lladhi la yamout, irhamna. (x3)\nAl-majdou lil-Abi wal-Ibni war-Rouhi l-Qoudous, al-ana wa koulla awan wa ila dahri d-dahirin. Amin.\nQouddousoun-lladhi la yamout, irhamna.\nQouddousoun-llah, qouddousoun-l-qawi, qouddousoun-lladhi la yamout, irhamna."),
+ N(T.feastRep.fr,T.feastRep.en,T.feastRep.ar),
+ C("Vous tous qui avez été baptisés dans le Christ, vous avez revêtu le Christ. Allilouïa. (3 fois)","All of you who have been baptized into Christ have put on Christ. Alleluia. (3 times)","أنتم الذين بالمسيح اعتمدتم، المسيحَ قد لبستم. هلّلويا. (ثلاثاً)","Osi is Khriston évaptisthité, Khriston énédhysasthé. Allilouïa. (3 fois)","Antoumou lladhina bil-Masihi 3tamadtoum, al-Masiha qad labistoum. Halleluya. (x3)"),
+ C("Nous adorons ta croix, ô Maître, et nous glorifions ta sainte Résurrection. (3 fois)","Before Your Cross we bow down in worship, O Master, and Your holy Resurrection we glorify. (3 times)","لصليبك يا سيّدنا نسجد، ولقيامتك المقدّسة نمجّد. (ثلاثاً)","Ton Stavron sou proskynoumen, Dhéspota, kai tine ayian sou Anastassine dhoxazomen. (3 fois)","Li-salibika ya sayyidana nasjoud, wa li-qiyamatika l-mouqaddasa noumajjid. (x3)")]},
+/* 8 */ {t:{fr:"Épître",en:"Epistle",ar:"الرسالة"},p:"A",bg:"📜",kind:"ep",fn:function(L){return readingPage("ep",L);}},
+/* 9 */ {t:{fr:"Évangile",en:"Gospel",ar:"الإنجيل"},p:"S",bg:"✠",kind:"gsp",fn:function(L){return readingPage("gsp",L);}},
+/* 10 */ {t:{fr:"Homélie et offrande",en:"Homily and offering",ar:"العظة والتقدمة"},p:"A",bg:"🤲",fn:pageDonate},
+/* 11 */ {t:{fr:"Litanie instante (1)",en:"Litany of fervent supplication (1)",ar:"الطلبة الملحّة (1)"},p:"A",bg:"🕯",b:[
+ P("Disons tous, de toute notre âme et de tout notre esprit, disons :","Let us all say with all our soul and with all our mind, let us say:","لنقلْ كافّةً من كلّ نفوسنا ومن كلّ أذهاننا، فلنقلْ:","Ipomèn pandès ex olis tis psykhis kai ex olis tis dhianias imon, ipomèn."),KE3,
+ P("Seigneur tout-puissant, Dieu de nos Pères, nous t'en prions, exauce-nous et fais-nous miséricorde.","O Lord almighty, God of our fathers, we pray You, hear us and have mercy.","أيّها الربُّ الضابطُ الكلّ، إلهُ آبائنا، نطلبُ إليك فاستجبْ وارحمْ.","Kyrié pandokrator, o Théos ton patéron imon, dhéométha sou, épakousson kai éléïsson."),KE3,
+ P("Aie pitié de nous, ô Dieu, selon ta grande bonté, nous t'en prions, exauce-nous et fais-nous miséricorde.","Have mercy on us, O God, according to Your great mercy; we pray You, hear us and have mercy.","ارحمْنا يا الله بعظيم رحمتك، نطلبُ إليك فاستجبْ وارحمْ.","Eléïsson imas o Théos, kata to mégha éléos sou, dhéométha sou, épakousson kai éléïsson."),KE3,
+ P("Nous te prions encore pour notre bienheureux patriarche N. (ou notre archevêque), et pour l'ordre vénérable des prêtres.","Again we pray for our most blessed Patriarch N. (or our Archbishop), and for the honourable order of priests.","نطلبُ أيضاً لأجل أبينا وبطريركنا (فلان) المغبوط، أو رئيس كهنتنا الموقّر، وكهنته المكرّمين.","Eti dhéométha hyper tou makariotatou Patriarkhou imon N. (Arkhiépiskopou) tou timiou presvitériou."),KE3,
+ P("Nous te prions encore pour nos frères : prêtres, moines-prêtres, diacres, moines-diacres, moines, et pour toute notre fraternité dans le Christ.","Again we pray for our brothers: priests, priest-monks, deacons, monk-deacons, monks, and for all our brotherhood in Christ.","نطلبُ أيضاً لأجل إخوتنا الكهنة والشمامسة والرهبان والراهبات، وكلّ إخوتنا بالمسيح.","Eti dhéométha hyper ton adhelfon imon, ton iéréon, iéromonakhon, dhiakonon, iérodhiakonon kai monakhon, kai pasis tis èn Khristo imon adhelfotitos."),KE3]},
+/* 12 */ {t:{fr:"Litanie instante (2)",en:"Litany of fervent supplication (2)",ar:"الطلبة الملحّة (2)"},p:"A",bg:"🕯",b:[
+ P("Nous te prions encore pour obtenir pitié, vie, paix, santé, salut, protection, pardon et rémission des péchés en faveur des serviteurs de Dieu, les habitants de cette ville.","Again we pray for mercy, life, peace, health, salvation, visitation, pardon and forgiveness of sins for the servants of God who dwell in this city.","نطلبُ أيضاً الرحمةَ والحياةَ والسلامَ والعافيةَ والخلاص لعبيد الله الساكنين في هذه المدينة، وافتقادَهم ومسامحتَهم وغفرانَ خطاياهم.","Eti dhéométha hyper éléous, zoïs, irinis, iyias, sotirias, épisképséos, synkhoriséos kai afésséos ton amartion ton dhoulon tou Théou, ton katikoundon èn di poli tafti."),KE3,
+ P("Nous te prions encore pour les bienheureux fondateurs de cette sainte église, d'éternelle mémoire, et pour tous nos pères et frères défunts, qui reposent pieusement ici et partout ailleurs.","Again we pray for the blessed and ever-memorable founders of this holy church, and for all our fathers and brothers who have fallen asleep before us and who rest here and everywhere.","نطلبُ أيضاً لأجل المغبوطين الدائمي الذكر الذين أنشأوا هذه الكنيسة المقدّسة، ولأجل جميع آبائنا وإخوتنا المتوفّين الراقدين بتقوى، ههنا وفي كلّ مكان.","Eti dhéométha hyper ton makarion kai a'imniston ktitoron tis ayias Ekklisias taftis, kai hyper pandon tom broanapafsaménon patéron kai adhelfon imon, ton énthadhé évsévos kiménon kai apandakhou."),KE3,
+ P("Nous te prions encore pour ceux qui offrent des fruits et font le bien dans ce saint et très vénérable sanctuaire, pour ceux qui y travaillent ou qui y chantent, et pour tout le peuple ici présent qui attend de ta bonté grande et abondante miséricorde.","Again we pray for those who bring offerings and do good works in this holy and all-venerable temple, for those who labour and those who sing, and for all the people here present who await Your great and abundant mercy.","نطلبُ أيضاً لأجل مقدّمي الثمار، والمحسنين إلى هذا الهيكل المقدّس الجزيل الوقار، والتعبين والمرتّلين، ولأجل هذا الشعب الحاضر المنتظر من لدنك الرحمةَ العظيمةَ الوافرة.","Eti dhéométha hyper ton karpoforoundon kai kalliérghoundon èn do ayio kai panséptho nao touto, kopiondon, psallondon, kai hyper tou périéstotos laou, tou apékdhékhoménou to para sou mégha kai plousion éléos."),KE3,
+ P("Afin que, toujours gardés par ta puissance, nous te rendions gloire, Père, Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","That, guarded always by Your power, we may give glory to You, Father, Son and Holy Spirit, now and always and for ever and ever.","حتّى إذا كنّا مصونين بعزّتك كلَّ حين، نرفعُ إليك المجد، أيّها الآبُ والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Opos hypo tou kratous sou pandoté fylattoméni, si dhoxan anapèmbomen, to Patri, kai to Yio, kai to Ayio Pnévmati, nyn kai a'i, kai is tous aionas ton aionon."),AM]},
+/* 13 */ {t:{fr:"Hymne des Chérubins et Grande Entrée",en:"Cherubic Hymn and Great Entrance",ar:"نشيد الشيروبيم والدخول الكبير"},p:"S",bg:"👼",b:[
+ C("Nous qui mystiquement représentons les Chérubins et chantons à la vivifiante Trinité l'hymne trois fois saint, déposons maintenant tout souci de ce monde, afin de recevoir le Roi de l'univers…","We who mystically represent the Cherubim and sing the thrice-holy hymn to the life-giving Trinity, let us now lay aside all earthly cares, that we may receive the King of all…","أيّها الممثّلون الشيروبيمَ سرّيّاً، والمرنّمون للثالوث المحيي بالنشيد المثلّث التقديس، فلنطرحْ عنّا كلَّ اهتمامٍ دنيويّ، لنستقبلَ ملكَ الكلّ…","I ta Khérouvim mystikos ikonizondès, kai ti zoopio Triadhi ton trisayion hymnon prosadhondès, passan tine viotikine apothométha mérimnan, os ton Vasiléa ton olon hypodhéxoméni…","Ayyouha l-moumaththilouna sh-Shiroubim sirriyyan, wal-mourannimouna lith-Thalouthi l-mouhyi bin-nashidi l-mouthallathi t-taqdis, falnatrah 3anna koulla htimamin dounyawi, linastaqbila Malika l-koll…"),
+ P("Que le Seigneur Dieu se souvienne de nous tous dans son royaume, en tout temps, maintenant et à jamais, dans les siècles des siècles.","May the Lord God remember all of us in His Kingdom, always, now and for ever and ever.","يذكرُ الربُّ الإلهُ جميعَنا في ملكوته، كلَّ حين، الآن وكلَّ أوان وإلى دهر الداهرين.","Pandon imon mnisthii Kyrios o Théos èn di vasilia aftou, pandoté, nyn kai a'i, kai is tous aionas ton aionon."),
+ C("Amin. …invisiblement escorté des armées angéliques. Allilouïa. (3 fois)","Amen. …invisibly escorted by the angelic hosts. Alleluia. (3 times)","آمين. …تحفُّ به الطغماتُ الملائكيّة على حالٍ غير منظور. هلّلويا. (ثلاثاً)","Amin. …tais anguélikais aoratos dhoryforouménon taxessine. Allilouïa. (3 fois)","Amin. …tahouffou bihi t-toughmatou l-mala'ikiyya 3ala halin ghayri manzour. Halleluya. (x3)")]},
+/* 14 */ {t:{fr:"Litanie de l'offrande",en:"Litany of the offering",ar:"طلبة التقدمة"},p:"A",bg:"🍞",b:[
+ P("Achevons notre prière au Seigneur.","Let us complete our prayer to the Lord.","لنكمّلْ طلبتَنا إلى الربّ.","Plirossomen tine dhéïssine imon to Kyrio."),KE,
+ P("Pour les précieux dons ici offerts, prions le Seigneur.","For the precious gifts here offered, let us pray to the Lord.","لأجل هذه القرابين الكريمة المقدَّمة، إلى الربّ نطلب.","Hyper ton protéthéndon timion dhoron tou Kyriou dhé'ithomen."),KE,
+ P("Par les miséricordes de ton Fils unique, avec lequel tu es béni, ainsi qu'avec ton Esprit très saint, bon et vivifiant, maintenant et à jamais, dans les siècles des siècles.","Through the mercies of Your only-begotten Son, with whom You are blessed, together with Your all-holy, good and life-giving Spirit, now and always and for ever and ever.","برأفة ابنك الوحيد، الذي أنت مباركٌ معه ومع روحك القدّوس الصالح والمحيي، الآن وكلَّ أوان وإلى دهر الداهرين.","Dhia ton iktirmon tou monoyénous sou Yiou, méth' ou évloyitos i, syn do panayio kai aghatho kai zoopio sou Pnévmati, nyn kai a'i, kai is tous aionas ton aionon."),AM]},
+/* 15 */ {t:{fr:"Baiser de paix et Symbole de foi",en:"Kiss of peace and Creed",ar:"قبلة السلام ودستور الإيمان"},p:"S",bg:"✝",b:[
+ P("Paix à vous tous.","Peace be with you all.","السلامُ لجميعكم.","Irini pasi."),ES,
+ P("Aimons-nous les uns les autres afin que, dans un même esprit, nous confessions :","Let us love one another, that with one mind we may confess:","لنحبَّ بعضُنا بعضاً، لكي نعترفَ بنيّةٍ واحدة:","Aghapissomèn allilous, ina èn omonia omoloyissomèn."),
+ C("Le Père, le Fils et le Saint-Esprit, Trinité consubstantielle et indivisible.","The Father, the Son and the Holy Spirit, Trinity one in essence and undivided.","بالآب والابن والروح القدس، الثالوثِ الواحد في الجوهر وغيرِ المنفصل.","Patéra, Yion kai Ayion Pnevma, Triadha omoousion kai akhoriston.","Bil-Abi wal-Ibni war-Rouhi l-Qoudous, ath-Thalouthi l-wahidi fil-jawhar wa ghayri l-monfasil."),
+ P("En toute sagesse, soyons attentifs.","In wisdom, let us be attentive.","بحكمةٍ فلنُصغِ.","Èn sofia proskhomèn."),
+ F("Je crois en un seul Dieu, le Père tout-puissant, créateur du ciel et de la terre, de toutes les choses visibles et invisibles.\nEt en un seul Seigneur Jésus-Christ, le Fils unique de Dieu, né du Père avant tous les siècles ; Lumière de Lumière, vrai Dieu de vrai Dieu, engendré, non pas créé, consubstantiel au Père, et par qui tout a été fait ; qui, pour nous les hommes et pour notre salut, est descendu des cieux, s'est incarné du Saint-Esprit et de la Vierge Marie, et s'est fait homme. Il a été crucifié pour nous sous Ponce Pilate, a souffert et a été enseveli ; il est ressuscité le troisième jour, selon les Écritures ; il est monté aux cieux, où il siège à la droite du Père ; il reviendra dans la gloire juger les vivants et les morts, et son règne n'aura pas de fin.\nEt en l'Esprit Saint, Seigneur, qui donne la vie, qui procède du Père, qui avec le Père et le Fils reçoit même adoration et même gloire, qui a parlé par les prophètes.\nEn l'Église une, sainte, catholique et apostolique. Je confesse un seul baptême pour la rémission des péchés. J'attends la résurrection des morts et la vie du siècle à venir. Amin.",
+   "I believe in one God, the Father almighty, maker of heaven and earth, of all things visible and invisible.\nAnd in one Lord Jesus Christ, the only-begotten Son of God, born of the Father before all ages; Light from Light, true God from true God, begotten, not made, one in essence with the Father, through whom all things were made; who for us men and for our salvation came down from heaven, and was incarnate of the Holy Spirit and the Virgin Mary, and became man. He was crucified for us under Pontius Pilate, suffered and was buried; He rose on the third day according to the Scriptures; He ascended into heaven and is seated at the right hand of the Father; He will come again in glory to judge the living and the dead, and His Kingdom will have no end.\nAnd in the Holy Spirit, the Lord, the Giver of life, who proceeds from the Father, who together with the Father and the Son is worshipped and glorified, who spoke through the prophets.\nIn one, holy, catholic and apostolic Church. I confess one baptism for the forgiveness of sins. I look for the resurrection of the dead and the life of the world to come. Amen.",
+   "أؤمنُ بإلهٍ واحد، آبٍ ضابطِ الكلّ، خالقِ السماء والأرض، كلِّ ما يُرى وما لا يُرى.\nوبربٍّ واحدٍ يسوعَ المسيح، ابنِ الله الوحيد، المولودِ من الآب قبل كلّ الدهور، نورٍ من نور، إلهٍ حقٍّ من إلهٍ حقّ، مولودٍ غيرِ مخلوق، مساوٍ للآب في الجوهر، الذي به كان كلُّ شيء. الذي من أجلنا نحن البشر، ومن أجل خلاصنا، نزلَ من السماء، وتجسّدَ من الروح القدس ومن مريمَ العذراء، وتأنّس. وصُلبَ عنّا على عهد بيلاطسَ البنطيّ، وتألّمَ وقُبر، وقامَ في اليوم الثالث على ما في الكتب، وصعدَ إلى السماء، وجلسَ عن يمين الآب، وأيضاً يأتي بمجدٍ ليدينَ الأحياءَ والأموات، الذي لا فناءَ لملكه.\nوبالروح القدس، الربِّ المحيي، المنبثقِ من الآب، الذي هو مع الآب والابن مسجودٌ له وممجَّد، الناطقِ بالأنبياء.\nوبكنيسةٍ واحدة، جامعة، مقدّسة، رسوليّة. وأعترفُ بمعموديّةٍ واحدة لمغفرة الخطايا. وأترجّى قيامةَ الموتى، والحياةَ في الدهر الآتي. آمين.",
+   "Pistévo is éna Théon, Patéra Pandokratora, piitine ouranou kai yis, oraton té panton kai aoraton.\nKai is éna Kyrion Iissoun Khriston, ton Yion tou Théou ton monoyéni, ton ék tou Patros yénnithénda pro panton ton aionon. Fos ék fotos, Théon alithinon ék Théou alithinou, yénnithénda ou piithénda, omoousion to Patri, dhi' ou ta panta éyénéto. Ton dhi' imas tous anthropous kai dhia tine imétéran sotirian katelthonda ék ton ouranon, kai sarkothénda ék Pnévmatos Ayiou kai Marias tis Parthénou, kai énanthropissanda. Stavrothénda té hyper imon épi Pondiou Pilatou, kai pathonda kai tafénda. Kai anastanda ti triti iméra kata tas Grafas. Kai anelthonda is tous ouranous, kai kathézoménon ék dhéxion tou Patros. Kai palin érkhoménon méta dhoxis krinai zondas kai nékrous, ou tis vasilias ouk éstai télos.\nKai is to Pnevma to Ayion, to Kyrion, to zoopion, to ék tou Patros ékporévoménon, to syn Patri kai Yio symproskynouménon kai syndhoxazoménon, to lalissan dhia ton profiton.\nIs mian, ayian, katholikine kai apostolikine Ekklissian. Omologho én vaptisma is afésine amartion. Prosdhoko anastassine nékron, kai zoïne tou méllondos aionos. Amin.",
+   "Ou'minou bi-Ilahin wahid, Abin dabiti l-koll, khaliqi s-sama'i wal-ard, koulli ma youra wa ma la youra.\nWa bi-Rabbin wahidin Yasou3a l-Masih, Ibni llahi l-wahid, al-mawloudi mina l-Abi qabla koulli d-dhouhour, nourin min nour, ilahin haqqin min ilahin haqq, mawloudin ghayri makhlouq, mousawin lil-Abi fil-jawhar, alladhi bihi kana koullou shay'. Alladhi min ajlina nahnou l-bashar, wa min ajli khalasina, nazala mina s-sama', wa tajassada mina r-Rouhi l-Qoudousi wa min Maryama l-3adhra', wa ta'annas. Wa souliba 3anna 3ala 3ahdi Bilatos al-Banti, wa ta'allama wa qoubir, wa qama fil-yawmi th-thalithi 3ala ma fil-koutoub, wa sa3ida ila s-sama', wa jalasa 3an yamini l-Ab, wa aydan ya'ti bi-majdin liyadina l-ahya'a wal-amwat, alladhi la fana'a li-moulkih.\nWa bir-Rouhi l-Qoudous, ar-Rabbi l-mouhyi, al-mounbathiqi mina l-Ab, alladhi houwa ma3a l-Abi wal-Ibni masjoudoun lahou wa moumajjad, an-natiqi bil-anbiya'.\nWa bi-Kanisatin wahida, jami3a, mouqaddasa, rasouliyya. Wa a3tarifou bi-ma3moudiyyatin wahida li-maghfirati l-khataya. Wa atarajja qiyamata l-mawta, wal-hayata fi d-dahri l-ati. Amin.")]},
+/* 16 */ {t:{fr:"Anaphore",en:"Anaphora",ar:"الأنافورا (التقدمة)"},p:"S",bg:"🍷",b:[
+ P("Tenons-nous bien ! Tenons-nous avec crainte ! Soyons attentifs à offrir en paix la sainte offrande.","Let us stand well; let us stand in awe; let us be attentive to offer the holy oblation in peace.","لنقفْ حسناً، لنقفْ بخوف، لنُصغِ لنقدّمَ بسلامٍ القربانَ المقدّس.","Stomen kalos, stomen méta fovou, proskhomen, tine ayian anaforan èn irini prosférin."),
+ C("Miséricorde de paix, sacrifice de louange.","A mercy of peace, a sacrifice of praise.","رحمةَ السلام، ذبيحةَ التسبيح.","Eléon irinis, thyssian ainésséos.","Rahmata s-salam, dhabihata t-tasbih."),
+ P("Que la grâce de notre Seigneur Jésus-Christ, l'amour de Dieu le Père et la communion du Saint-Esprit soient avec vous tous.","The grace of our Lord Jesus Christ, the love of God the Father, and the communion of the Holy Spirit be with you all.","نعمةُ ربّنا يسوعَ المسيح، ومحبّةُ الله الآب، وشركةُ الروح القدس، فلتكنْ مع جميعكم.","I kharis tou Kyriou imon Iissou Khristou, kai i aghapi tou Théou kai Patros, kai i kinonia tou Ayiou Pnévmatos, iii méta pandon imon."),EM,
+ P("Tenons haut nos cœurs.","Let us lift up our hearts.","لنرفعْ قلوبَنا إلى العلاء.","Ano skhomèn tas kardhias."),
+ C("Nous les tenons vers le Seigneur.","We have lifted them up to the Lord.","ها هي عند الربّ.","Ekhomèn pros ton Kyrion.","Ha hiya 3inda r-Rabb."),
+ P("Rendons grâce au Seigneur.","Let us give thanks to the Lord.","لنشكرِ الربّ.","Evkharistissomèn to Kyrio."),
+ C("Cela est digne et juste.","It is right and just.","واجبٌ وحقّ.","Axion kai dhikaion.","Wajiboun wa haqq."),
+ P("Chantant, criant, clamant l'hymne de victoire et disant :","Singing, crying, shouting the triumphal hymn and saying:","مرنّمين بنشيد الظفر، هاتفين وصارخين وقائلين:","Ton épinikion hymnon adhonda, voonda, kékraghota, kai léghonda.")]},
+/* 17 */ {t:{fr:"Sanctus, Institution et Anamnèse",en:"Sanctus, Institution and Anamnesis",ar:"قدّوس، كلام التأسيس والاستذكار"},p:"S",bg:"🍷",b:[
+ C("Saint, Saint, Saint est le Seigneur Sabaoth. Le ciel et la terre sont remplis de ta gloire. Hosanna au plus haut des cieux. Béni soit celui qui vient au nom du Seigneur. Hosanna au plus haut des cieux.","Holy, holy, holy, Lord of Sabaoth; heaven and earth are full of Your glory. Hosanna in the highest. Blessed is He who comes in the name of the Lord. Hosanna in the highest.","قدّوسٌ قدّوسٌ قدّوسٌ ربُّ الصباؤوت، السماءُ والأرضُ مملوءتان من مجدك. هوشعنا في الأعالي. مباركٌ الآتي باسم الربّ. هوشعنا في الأعالي.","Ayios, ayios, ayios, Kyrios Savaoth. Pliris o ouranos kai i yi tis dhoxis sou. Osanna èn dis hypsistis. Evloyiménos o érkhoménos èn onomati Kyriou. Osanna èn dis hypsistis.","Qouddousoun qouddousoun qouddous, Rabbou s-Saba'out, as-sama'ou wal-ardou mamlou'atani min majdik. Housha3na fil-a3ali. Moubarakoun al-ati bi-smi r-Rabb. Housha3na fil-a3ali."),
+ P("PRENEZ, MANGEZ, CECI EST MON CORPS, ROMPU POUR VOUS, POUR LA RÉMISSION DES PÉCHÉS.","TAKE, EAT: THIS IS MY BODY, WHICH IS BROKEN FOR YOU FOR THE FORGIVENESS OF SINS.","خذوا كلوا، هذا هو جسدي الذي يُكسَرُ لأجلكم لمغفرة الخطايا.","Lavété, fayété, touto mou esti to Soma, to hyper imon klomenon is afésine amartion."),AM,
+ P("BUVEZ-EN TOUS, CECI EST MON SANG, CELUI DE LA NOUVELLE ALLIANCE, RÉPANDU POUR VOUS ET POUR BEAUCOUP POUR LA RÉMISSION DES PÉCHÉS.","DRINK OF IT, ALL OF YOU: THIS IS MY BLOOD OF THE NEW COVENANT, WHICH IS SHED FOR YOU AND FOR MANY FOR THE FORGIVENESS OF SINS.","اشربوا من هذا كلّكم، هذا هو دمي للعهد الجديد، الذي يُهراقُ عنكم وعن كثيرين لمغفرة الخطايا.","Piété ex aftou pandès, touto esti to Aima mou to tis kainis dhiathikis, to hyper imon kai pollon ékkhynoménon is afésine amartion."),AM,
+ P("Ce qui est à toi, le tenant de toi, nous te l'offrons, en toutes choses et pour tout.","Offering You Your own, from what is Your own, in all and for all.","ما لكَ ممّا هو لكَ، نقرّبُه لكَ عن كلّ شيءٍ ومن أجل كلّ شيء.","Ta sa ék ton son si prosféromèn, kata panda kai dhia panda."),
+ C("Nous te chantons, nous te bénissons, nous te rendons grâce, Seigneur, et nous te prions, ô notre Dieu.","We praise You, we bless You, we give thanks to You, O Lord, and we pray to You, O our God.","إيّاكَ نسبّح، إيّاكَ نبارك، لكَ نشكرُ يا ربّ، وإليكَ نطلبُ يا إلهَنا.","Sé hymnoumèn, sé évloghoumèn, si évkharistoumèn Kyrié, kai dhéométha sou, o Théos imon.","Iyyaka nousabbih, iyyaka noubarik, laka nashkourou ya Rabb, wa ilayka natloubou ya Ilahana.")]},
+/* 18 */ {t:{fr:"Hymne à la Mère de Dieu et Mémento",en:"Hymn to the Mother of God and Commemorations",ar:"نشيد والدة الإله والتذكارات"},p:"S",bg:"🌹",b:[
+ P("En l'honneur de Notre Dame, la toute-sainte, immaculée, bénie par-dessus tout, glorieuse, Mère de Dieu et toujours Vierge Marie.","Especially for our all-holy, most pure, most blessed and glorious Lady, the Mother of God and ever-virgin Mary.","خصوصاً سيّدتُنا الكاملةُ القداسة، الطاهرة، الفائقةُ البركات، المجيدة، والدةُ الإله الدائمةُ البتوليّة مريم.","Exairétos tis panayias, akhrandou, hyperévloyiménis, éndhoxou Dhéspinis imon, Théotokou kai a'iparthénou Marias."),
+ C("Il est vraiment juste de te proclamer bienheureuse, ô Théotokos, toujours bienheureuse et tout immaculée, Mère de notre Dieu. Toi qui es plus vénérable que les Chérubins et incomparablement plus glorieuse que les Séraphins, qui sans souillure as enfanté Dieu le Verbe, toi, vraiment Mère de Dieu, nous te magnifions.","It is truly right to call you blessed, O Theotokos, ever-blessed and most pure, and the Mother of our God. More honourable than the Cherubim and beyond compare more glorious than the Seraphim, without corruption you gave birth to God the Word: true Mother of God, we magnify you.","إنّه واجبٌ حقّاً أن نغبّطَكِ يا والدةَ الإله، الدائمةَ الغبطة، والمنزّهةَ عن كلّ عيب، وأمَّ إلهنا. يا من هي أكرمُ من الشيروبيم، وأمجدُ بلا قياسٍ من السيرافيم، يا من ولدتِ اللهَ الكلمة ولبثتِ بتولاً، إنّكِ حقّاً والدةُ الإله، إيّاكِ نعظّم.","Axion éstine os alithos makarizine sé tine Théotokon, tine a'imakariston kai panamomiton, kai mitéra tou Théou imon. Tine timiotéran ton Khérouvim, kai éndhoxotéran asynkritos ton Séraphim, tine adhiafthoros Théon Loghon tékoussan, tine ondos Théotokon, sé méghalinomèn.","Innahou wajiboun haqqan an noughabbitaki ya Walidata l-Ilah, ad-da'imata l-ghibta, wal-mounazzahata 3an koulli 3ayb, wa Oumma Ilahina. Ya man hiya akramou mina sh-Shiroubim, wa amjadou bila qiyasin mina s-Sirafim, ya man waladti llaha l-Kalima wa labithti batoulan, innaki haqqan Walidatou l-Ilah, iyyaki nou3azzim."),
+ P("En premier lieu, souviens-toi, Seigneur, de notre très saint Père N., Pape de Rome ; de notre bienheureux patriarche N. ; de notre vénérable archevêque N. …","Among the first, remember, O Lord, our most holy Father N., Pope of Rome, our most blessed Patriarch N., and our honourable Archbishop N. …","اذكرْ يا ربُّ أوّلاً أبانا (فلان) بابا روما، وبطريركَنا (فلان) المغبوط، وأبانا ورئيسَ كهنتنا (فلان) الموقّر…","Em protis mnisthiti, Kyrié, tou panayiotatou Patros imon N., Papa Romis, kai tou makariotatou Patriarkhou imon N., kai tou Arkhiépiskopou imon N. …")]},
+/* 19 */ {t:{fr:"Doxologie",en:"Doxology",ar:"التمجيد"},p:"S",bg:"✨",b:[
+ P("Et donne-nous de glorifier et de chanter d'une seule voix et d'un seul cœur ton Nom très vénérable et magnifique, Père, Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","And grant that with one voice and one heart we may glorify and praise Your all-honoured and majestic Name, Father, Son and Holy Spirit, now and always and for ever and ever.","وأعطِنا أن نمجّدَ ونسبّحَ بفمٍ واحدٍ وقلبٍ واحد، اسمَك الجديرَ بكلّ كرامةٍ والعظيمَ الجلال، أيّها الآبُ والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Kai dhos imin èn éni stomati kai mia kardhia dhoxazine kai anymnine to pandimon kai méghaloprépès onoma sou, tou Patros, kai tou Yiou, kai tou Ayiou Pnévmatos, nyn kai a'i kai is tous aionas ton aionon."),AM,
+ P("Et que les miséricordes de notre grand Dieu et Sauveur Jésus-Christ soient avec vous tous.","And may the mercies of our great God and Saviour Jesus Christ be with you all.","ولتكنْ مراحمُ إلهنا العظيم ومخلّصنا يسوعَ المسيح مع جميعكم.","Kai éstai ta éléï tou méghalou Théou kai Sotiros imon Iissou Khristou méta pandon imon."),EM]},
+/* 20 */ {t:{fr:"Litanie des demandes",en:"Litany of supplication",ar:"طلبة السؤالات"},p:"A",bg:"🕊",b:[
+ P("Ayant fait mémoire de tous les saints, en paix, encore et sans cesse, prions le Seigneur.","Having remembered all the saints, again and again in peace let us pray to the Lord.","بعد أن ذكرنا جميعَ القدّيسين، أيضاً وأيضاً بسلامٍ إلى الربّ نطلب.","Pandon ton ayion mnimonévsandès éti kai éti èn irini tou Kyriou dhé'ithomèn."),KE,
+ P("Demandons au Seigneur que toute notre journée soit parfaite, sainte, paisible et sans péché.","That this whole day may be perfect, holy, peaceful and sinless, let us ask of the Lord.","أن يكونَ نهارُنا كلُّه كاملاً مقدّساً سلاميّاً وبلا خطيئة، الربَّ نسأل.","Tine iméran passan télian, ayian, irinikine kai anamartiton, para tou Kyriou aitissométha."),PX,
+ P("Demandons au Seigneur un ange de paix, guide fidèle, gardien de nos âmes et de nos corps.","An angel of peace, a faithful guide, a guardian of our souls and bodies, let us ask of the Lord.","ملاكَ سلامٍ، مرشداً أميناً، حارساً نفوسَنا وأجسادَنا، الربَّ نسأل.","Anguélon irinis, piston odhighon, fylaka ton psykhon kai ton somaton imon, para tou Kyriou aitissométha."),PX,
+ P("Demandons au Seigneur le pardon et la rémission de nos péchés et de nos fautes.","Pardon and forgiveness of our sins and offences, let us ask of the Lord.","المسامحةَ بخطايانا وغفرانَ ذنوبنا، الربَّ نسأل.","Synghnomine kai afésine ton amartion kai ton plimmélimaton imon, para tou Kyriou aitissométha."),PX,
+ P("Demandons au Seigneur ce qui est bon et utile à nos âmes, ainsi que la paix du monde.","What is good and profitable for our souls, and peace for the world, let us ask of the Lord.","الخيراتِ الموافقةَ لنفوسنا، والسلامَ للعالم، الربَّ نسأل.","Ta kala kai symféronda tais psykhais imon, kai irinine to kozmo, para tou Kyriou aitissométha."),PX,
+ P("Demandons au Seigneur d'achever le reste de notre vie dans la paix et la pénitence.","That we may complete the rest of our life in peace and repentance, let us ask of the Lord.","أن نقضيَ الزمنَ الباقي من حياتنا بسلامٍ وتوبة، الربَّ نسأل.","Ton hypolipon khronon tis zoïs imon èn irini kai métania éktélésai, para tou Kyriou aitissométha."),PX,
+ P("Demandons au Seigneur une fin de vie chrétienne, sans douleur, sans honte, paisible, et une bonne défense devant le redoutable tribunal du Christ.","A Christian end to our life, painless, without shame and peaceful, and a good defence before the awesome judgement seat of Christ, let us ask.","أن تكونَ أواخرُ حياتنا مسيحيّةً سلاميّة، بلا وجعٍ ولا خزي، وأن نؤدّيَ جواباً حسناً لدى منبر المسيح الرهيب، الربَّ نسأل.","Khristiana ta téli tis zoïs imon, anodhyna, anépaiskhynda, irinika, kai kalin apoloyian tine épi tou fovérou vimatos tou Khristou aitissométha."),PX,
+ P("Ayant demandé l'unité de la foi et la communion du Saint-Esprit, confions-nous nous-mêmes, confions-nous les uns les autres, et confions toute notre vie au Christ notre Dieu.","Having asked for the unity of the faith and the communion of the Holy Spirit, let us commend ourselves, one another and our whole life to Christ our God.","وقد سألنا الوحدةَ في الإيمان وشركةَ الروح القدس، لنودعِ المسيحَ الإلهَ ذواتِنا وبعضُنا بعضاً وحياتَنا كلَّها.","Tine énotita tis pistéos kai tine kinonian tou Ayiou Pnévmatos aitissaméni, éaftous, kai allilous, kai passan tine zoïne imon Khristo to Théo parathométha."),SK]},
+/* 21 */ {t:{fr:"Notre Père",en:"The Lord's Prayer",ar:"الصلاة الربّيّة"},p:"S",bg:"🙏",b:[
+ F("Notre Père qui es aux cieux, que ton nom soit sanctifié, que ton règne vienne, que ta volonté soit faite sur la terre comme au ciel. Donne-nous aujourd'hui notre pain de ce jour, pardonne-nous nos offenses comme nous pardonnons aussi à ceux qui nous ont offensés, et ne nous soumets pas à la tentation, mais délivre-nous du mal.","Our Father, who art in heaven, hallowed be Thy name; Thy kingdom come; Thy will be done on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil.","أبانا الذي في السماوات، ليتقدّسِ اسمُك، ليأتِ ملكوتُك، لتكنْ مشيئتُك، كما في السماء كذلك على الأرض. أعطِنا خبزَنا كفافَ يومنا، واغفرْ لنا خطايانا كما نغفرُ نحن لمن أساءَ إلينا، ولا تُدخلْنا في التجارب، لكن نجّنا من الشرّير.","Pater imon o èn dis ouranis, ayiasthito to onoma sou, élthéto i vasilia sou, yénithito to thélima sou, os èn ourano kai épi tis yis. Ton arton imon ton épiousion dhos imin siméron, kai afès imin ta ofilimata imon, os kai imis afiémèn tis ofilétais imon; kai mi issénènguis imas is pirasmon, alla rysai imas apo tou ponirou.","Abana lladhi fi s-samawat, liyataqaddasi smouk, liya'ti malakoutouk, litakoun mashi'atouk, kama fi s-sama'i kadhalika 3ala l-ard. A3tina khoubzana kafafa yawmina, waghfir lana khatayana kama naghfirou nahnou liman asa'a ilayna, wa la toudkhilna fi t-tajarib, lakin najjina mina sh-sharrir."),
+ P("Car à toi appartiennent le règne, la puissance et la gloire, Père, Fils et Saint-Esprit, maintenant et à jamais, dans les siècles des siècles.","For Yours is the Kingdom, the power and the glory, Father, Son and Holy Spirit, now and always and for ever and ever.","لأنّ لكَ المُلكَ والقدرةَ والمجد، أيّها الآبُ والابنُ والروحُ القدس، الآن وكلَّ أوان وإلى دهر الداهرين.","Oti sou éstine i vasilia kai i dhynamis kai i dhoxa, tou Patros kai tou Yiou kai tou Ayiou Pnévmatos, nyn kai a'i kai is tous aionas ton aionon."),AM,
+ P("Paix à vous tous.","Peace be with you all.","السلامُ لجميعكم.","Irini pasi."),ES,
+ P("Inclinez la tête devant le Seigneur.","Bow your heads to the Lord.","أحنوا رؤوسَكم للربّ.","Tas kéfalas imon to Kyrio klinaté."),
+ C("Devant toi, Seigneur.","To You, O Lord.","لكَ يا ربّ.","Si, Kyrié.","Laka ya Rabb.")]},
+/* 22 */ {t:{fr:"Élévation et chant de communion",en:"Elevation and Communion hymn",ar:"رفع القدسات وترنيمة المناولة"},p:"S",bg:"🍞",fn:pageKin},
+/* 23 */ {t:{fr:"Communion",en:"Holy Communion",ar:"المناولة"},p:"S",bg:"🍷",b:[
+ P("Avec crainte de Dieu, foi et amour, approchez.","With fear of God, faith and love, draw near.","بمخافة الله وإيمانٍ ومحبّةٍ تقدّموا.","Méta fovou Théou, pistéos kai aghapis prosélthété."),
+ C("Amin. Amin. Béni soit celui qui vient au nom du Seigneur ! Le Seigneur est Dieu et il nous est apparu.","Amen. Amen. Blessed is He who comes in the name of the Lord! The Lord is God and has appeared to us.","آمين، آمين. مباركٌ الآتي باسم الربّ. الربُّ هو الله وقد ظهرَ لنا.","Amin. Amin. Evloyiménos o érkhoménos èn onomati Kyriou, Théos Kyrios kai épéfanèn imin.","Amin, amin. Moubarakoun al-ati bi-smi r-Rabb. Ar-Rabbou houwa llah wa qad zahara lana.")]},
+/* 24 */ {t:{fr:"Action de grâces et congé",en:"Thanksgiving and dismissal",ar:"الشكر والانصراف"},p:"S",bg:"☀",b:[
+ P("Sauve, ô Dieu, ton peuple et bénis ton héritage.","O God, save Your people and bless Your inheritance.","خلّصْ يا الله شعبَك وباركْ ميراثَك.","Sosson, o Théos, ton laon sou, kai évloyisson tine klironomian sou."),
+ C("Nous avons vu la vraie lumière, nous avons reçu l'Esprit céleste, nous avons trouvé la vraie foi, nous adorons la Trinité indivisible, car c'est elle qui nous a sauvés.","We have seen the true Light, we have received the heavenly Spirit, we have found the true faith, worshipping the undivided Trinity, for the Trinity has saved us.","لقد نظرنا النورَ الحقيقيّ، وأخذنا الروحَ السماويّ، ووجدنا الإيمانَ الحقّ، فلنسجدْ للثالوث غير المنقسم، لأنّه خلّصنا.","Idhomèn to fos to alithinon, élavomèn Pnevma épouranion, évromèn pistine alithi, adhiaïréton Triadha proskynoundès; afti ghar imas éssosèn.","Laqad nazarna n-noura l-haqiqi, wa akhadhna r-Rouha s-samawi, wa wajadna l-imana l-haqq, falnasjoud lith-Thalouthi ghayri l-mounqasim, li'annahou khallasana."),
+ P("Béni soit notre Dieu, en tout temps, maintenant et à jamais, dans les siècles des siècles.","Blessed is our God, always, now and for ever and ever.","تباركَ إلهُنا كلَّ حين، الآن وكلَّ أوان وإلى دهر الداهرين.","Evloyitos o Théos imon, pandoté, nyn kai a'i kai is tous aionas ton aionon."),AM,
+ P("Allons en paix.","Let us go forth in peace.","لننطلقْ بسلام.","En irini proélthomèn."),
+ C("Au nom du Seigneur.","In the name of the Lord.","باسم الربّ.","En onomati Kyriou.","Bi-smi r-Rabb."),
+ P("Prions le Seigneur.","Let us pray to the Lord.","إلى الربّ نطلب.","Tou Kyriou dhé'ithomèn."),KE]},
+/* 25 */ {t:{fr:"Bénédiction finale",en:"Final blessing",ar:"البركة الختاميّة"},p:"S",bg:"☦",b:[
+ C("Que le Nom du Seigneur soit béni, dès maintenant et à jamais. (3 fois)","Blessed be the Name of the Lord, from now and for ever. (3 times)","ليكنِ اسمُ الربّ مباركاً من الآن وإلى الدهر. (ثلاثاً)","Ii to onoma Kyriou évloyiménon apo tou nyn kai éos tou aionos. (3 fois)","Liyakouni smou r-Rabbi moubarakan mina l-ana wa ila d-dahr. (x3)"),
+ P("Que la bénédiction et la miséricorde du Seigneur viennent sur vous, par sa grâce et son amour des hommes, en tout temps, maintenant et à jamais, dans les siècles des siècles.","May the blessing and mercy of the Lord come upon you, through His grace and love for mankind, always, now and for ever and ever.","بركةُ الربّ ورحمتُه تحلّان عليكم، بنعمته ومحبّته للبشر، كلَّ حين، الآن وكلَّ أوان وإلى دهر الداهرين.","Evloyia Kyriou kai éléos aftou élthi éf' imas, ti aftou khariti kai filanthropia, pandoté, nyn kai a'i, kai is tous aionas ton aionon."),AM,
+ P("Gloire à toi, Christ Dieu, notre espérance, gloire à toi.","Glory to You, O Christ our God and our hope, glory to You.","المجدُ لكَ أيّها المسيحُ الإله، رجاؤنا، المجدُ لك.","Dhoxa si, Khristé o Théos, i élpis imon, dhoxa si.")]},
+/* 26 */ {t:{fr:"Allez en paix",en:"Go in peace",ar:"امضوا بسلام"},p:"S",bg:"🕊",fn:pageFinal}
+];
+
+/* ===================== PAGES DYNAMIQUES ===================== */
+function pageEntrance(L){
+  var sun=wday(S.date)===0, tn=toneOf(S.date), out=[];
+  out.push(P(
+    "Sagesse ! Debout !\nVenez, adorons et prosternons-nous devant le Christ. Sauve-nous, Fils de Dieu, "+(sun?"qui es ressuscité d'entre les morts":"qui es admirable en tes saints")+", nous qui te chantons : Allilouïa.",
+    "Wisdom! Stand upright!\nCome, let us worship and bow down before Christ. O Son of God, "+(sun?"who rose from the dead":"who are wondrous in Your saints")+", save us who sing to You: Alleluia.",
+    "الحكمة. فلنستقمْ.\nهلمّوا نسجدْ ونركعْ للمسيح. خلّصْنا يا ابنَ الله، "+(sun?"يا من قامَ من بين الأموات":"يا من هو عجيبٌ في قدّيسيه")+"، نحن المرنّمين لك: هلّلويا.",
+    "Sofia! Orthi!\nDhefté proskynissomèn kai prospéssomèn Khristo. Sosson imas, Yié Théou, "+(sun?"o anastas ék nékron":"o èn ayiis thavmastos")+", psallondas si. Allilouïa."));
+  out[0].az="Halummou nasjoud wa narka3 lil-Masih. Khallisna ya Bna llah, "+(sun?"ya man qama min bayni l-amwat":"ya man houwa 3ajiboun fi qiddisih")+", nahnou l-mourannimina lak: Halleluya.";
+  if(sun){var r=RES[tn];
+    out.push(N(T.resT.fr+tn,T.resT.en+tn,T.resT.ar+tn));
+    out.push(C(r.fr,r.en,r.ar,r.gr,r.az));
+  } else out.push(N(T.sundayOnly.fr,T.sundayOnly.en,T.sundayOnly.ar));
+  out.push(N(T.feast.fr,T.feast.en,T.feast.ar));
+  out.push(N(T.kont.fr,T.kont.en,T.kont.ar));
+  out.push(C("Secours des chrétiens, toujours exaucée, Médiatrice permanente auprès du Créateur, ne méprise pas les voix suppliantes des pécheurs, mais toi qui es bonne, empresse-toi de nous secourir, nous qui te crions avec confiance : hâte-toi d'intercéder et de nous sauver, ô Mère de Dieu, protectrice inlassable de ceux qui t'honorent.",
+    "O never-failing protection of Christians, constant mediatress before the Creator, do not despise the prayers of us sinners, but in your goodness hasten to help us who call on you in faith: hasten to intercede and make speed to pray for us, O Mother of God, who always protect those who honour you.",
+    "يا نصيرةَ المسيحيّين التي لا تُخزى، ووسيطتَهم الدائمةَ لدى الخالق، لا تُعرضي عن أصوات الخطأة الطالبين إليكِ، بل بما أنّكِ صالحة، بادري إلى معونتنا نحن الصارخين إليكِ بإيمان: هلمّي إلى الشفاعة، وأسرعي إلى الابتهال، يا والدةَ الإله المحاميةَ دائماً عن مكرّميكِ.",
+    "Prostasia ton Khristianon akataiskhyndé, mésitia pros ton Piitine amétathété, mi paridhis amartolon dhéïsséon fonas, alla profthasson os aghathi is tine voïthian imon, ton pistos kravghazondon si: Takhynon is presvian kai spéfsson is ikessian, i prostatévoussa a'i, Théotoké, ton timondon sé.",
+    "Ya nasirata l-masihiyyin allati la toukhza, wa wasitatahoum ad-da'imata lada l-khaliq, la tou3ridi 3an aswati l-khata'ati t-talibina ilayki, bal bima annaki saliha, badiri ila ma3ounatina nahnou s-sarikhina ilayki bi-iman: halummi ila sh-shafa3a, wa asri3i ila l-ibtihal, ya Walidata l-Ilah al-mouhamiyata da'iman 3an moukarrimiki."));
+  return blocksHTML(out,L);
+}
+function pageKin(L){
+  var out=[P("Soyons attentifs ! Les choses saintes aux saints.","Let us be attentive! The holy things for the holy.","لنُصغِ. الأقداسُ للقدّيسين.","Proskhomèn. Ta ayia tis ayiis."),
+    C("Un seul est Saint, un seul est Seigneur, Jésus-Christ, pour la gloire de Dieu le Père. Amin.","One is holy, one is Lord, Jesus Christ, to the glory of God the Father. Amen.","قدّوسٌ واحد، ربٌّ واحد، يسوعُ المسيح، لمجد الله الآب. آمين.","Is ayios, is Kyrios, Iissous Khristos, is dhoxan Théou Patros. Amin.","Qouddousoun wahid, Rabboun wahid, Yasou3ou l-Masih, li-majdi llahi l-Ab. Amin."),
+    N(T.kin.fr,T.kin.en,T.kin.ar), KIN[wday(S.date)]];
+  return blocksHTML(out,L);
+}
+function pageDonate(L){
+  var tx={fr:["Pendant l'homélie a lieu la quête.","Merci de soutenir votre paroisse !","Faire un don avec PayPal","Virement bancaire (IBAN)","Copier l'IBAN","Copié ✓","Un reçu fiscal peut être demandé au secrétariat (réduction d'impôt de 66 %)."],
+          en:["The collection takes place during the homily.","Thank you for supporting your parish!","Donate with PayPal","Bank transfer (IBAN)","Copy IBAN","Copied ✓","A tax receipt can be requested from the parish office (66% tax deduction in France)."],
+          ar:["خلال العظة تُجمَع التقدمة (اللمّة).","شكراً لدعمكم رعيّتكم!","التبرّع عبر PayPal","تحويل مصرفيّ (IBAN)","نسخ رقم IBAN","تمّ النسخ ✓","يمكن طلب إيصال ضريبيّ من أمانة سرّ الرعيّة (خصم ضريبيّ 66% في فرنسا)."]}[L];
+  var h='<div class="don"><p class="rub">'+tx[0]+'</p><div style="font-size:60px">🤲</div><p class="main">'+tx[1]+'</p>';
+  if(CFG.paypal)h+='<div class="box"><a class="cta" href="'+esc(CFG.paypal)+'" target="_blank" rel="noopener">💳 '+tx[2]+'</a></div>';
+  if(CFG.iban)h+='<div class="box"><b>🏦 '+tx[3]+'</b><p>'+esc(CFG.holder)+'</p><p class="iban" dir="ltr">'+esc(CFG.iban)+'</p><p dir="ltr">BIC : '+esc(CFG.bic)+'</p>'+'<button class="cta" data-act="copy" data-ok="'+esc(tx[5])+'">📋 '+tx[4]+'</button></div>';
+  return h+'<p style="font-size:.85em;color:var(--grey)">'+tx[6]+'</p></div>';
+}
+
+function pageFinal(L){
+  return '<div class="fin"><div style="font-size:64px">☦</div>'+
+   '<p class="big" dir="rtl">امضوا بسلامٍ باسمِ الربّ</p>'+
+   '<p><span class="sym s-fr">Fr</span> Allez en paix au nom du Seigneur</p>'+
+   '<p><span class="sym s-en">En</span> Go in peace in the name of the Lord</p>'+
+   '<p><span class="sym s-gr">Ω</span> Ἐν εἰρήνῃ προέλθωμεν, ἐν ὀνόματι Κυρίου<br><small>En irini proélthomen, èn onomati Kyriou</small></p>'+
+   '<p><span class="sym s-la">La</span> Ite in pace, in nomine Domini</p>'+
+   '<p><span class="sym s-az">3a</span> Imdou bi-salam bi-smi r-Rabb</p>'+
+   '<button class="cta" data-act="home">⌂ '+T.home[L]+'</button></div>';
+}
+
+/* ===================== RENDU DES BLOCS ===================== */
+function sec(sym,cls,txt,rtl){return '<p class="'+cls+'"'+(rtl?' dir="rtl"':' dir="ltr"')+'><span class="sym s-'+cls+'">'+sym+'</span><span class="tx">'+nl(txt)+'</span></p>';}
+function blockHTML(b,L){
+  if(b.r==="N")return '<p class="rub">'+nl(b[L]||b.fr)+'</p>';
+  var R=ROLE[b.r],main=b[L]||b.fr;
+  var h='<div class="blk"><div class="who '+R.c+'"><b>'+R[L]+'</b><span>'+R.i+'</span><span>'+R.n[L]+'</span></div>'+
+        '<p class="main"'+(L==="ar"?' dir="rtl"':' dir="ltr"')+'>'+nl(main)+'</p>';
+  if(S.grey){var g="";
+    if(b.gr)g+=sec("Ω","gr",b.gr);
+    if(L!=="ar"&&b.ar)g+=sec("ع","ar",b.ar,true);
+    if(L!=="fr"&&b.fr)g+=sec("Fr","fr",b.fr);
+    if(L!=="ar"&&b.az)g+=sec("3a","az",b.az);
+    if(g)h+='<div class="sec">'+g+'</div>';}
+  return h+'</div>';
+}
+function blocksHTML(arr,L){return arr.map(function(b){return blockHTML(b,L)}).join("");}
+
+/* ===================== LECTURES (alingilalyawmi.org) ===================== */
+function norm(s){return String(s||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();}
+function latinDigits(s){return String(s||"").replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-0x660}).replace(/[\u06F0-\u06F9]/g,function(d){return d.charCodeAt(0)-0x6F0});}
+var BAD=/(لتلق|انتسب|إنتسب|البريد الإلكترون|البريد الالكترون|alingilalyawmi|evangelizo|©|copyright|جميع الحقوق|حقوق النشر)/i;
+var PROK=/^(البروكيمن|بروكيمن|الاستيخن|استيخن|ستيخن|الهللويا|هللويا|اللحن)/;
+function cleanText(t){
+  return String(t||"").split("\n").map(function(s){return s.trim()}).filter(function(s){
+    if(!s)return false; if(BAD.test(s))return false; var n=norm(s);
+    if(PROK.test(n))return false; if(/^القراءه الاولي\s*[:：]?$/.test(n))return false; return true;
+  }).join("\n");
+}
+function htmlToText(h){
+  h=String(h||"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"")
+    .replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|h[1-6]|li|tr|section|article)>/gi,"\n");
+  var d=new DOMParser().parseFromString(h,"text/html");
+  return (d.body?d.body.textContent:"").replace(/\r/g,"").replace(/[ \t\u00a0]+/g," ").split("\n").map(function(s){return s.trim()}).filter(Boolean).join("\n");
+}
+var PRX=[function(u){return CFG.myProxy?CFG.myProxy+encodeURIComponent(u):""},
+        function(u){return u},
+        function(u){return "https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
+        function(u){return "https://corsproxy.io/?url="+encodeURIComponent(u)},
+        function(u){return "https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(u)}];
+var GOOD=null;
+function fetchText(u){
+  var order=[0,1,2,3,4]; if(GOOD!=null){order.splice(order.indexOf(GOOD),1);order.unshift(GOOD);}
+  var i=0;
+  function next(err){
+    if(i>=order.length)return Promise.reject(err||new Error("réseau"));
+    var k=order[i++],v=PRX[k](u); if(!v)return next(err);
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
+    return fetch(v,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(tm);if(!r.ok)throw new Error("HTTP "+r.status);return r.text();})
+      .then(function(t){if(/^\s*<!doctype html/i.test(t)&&/proxy|error|blocked/i.test(t.slice(0,600))&&u.indexOf("alingilalyawmi")<0)throw new Error("proxy");GOOD=k;return t;})
+      .catch(function(e){clearTimeout(tm);return next(e);});
+  }
+  return next();
+}
+
+/* Livres : [mots-clés normalisés, n° de livre, nb de livres numérotés] */
+var BOOKS=[["فيلمون",57],["فليمون",57],["اعمال",44],["روميه",45],["كورنثوس",46,2],["غلاطيه",48],["افسس",49],["فيلبي",50],["كولوسي",51],["تسالونيكي",52,2],
+ ["تيموثاوس",54,2],["طيموثاوس",54,2],["تيموتاوس",54,2],["طيموتاوس",54,2],["تيطس",56],["طيطس",56],["عبرانيين",58],["يعقوب",59],["بطرس",60,2],["يهوذا",65],
+ ["تكوين",1],["خروج",2],["امثال",20],["اشعيا",23],["حزقيال",26]];
+var GOSP=[["متي",40],["مرقس",41],["لوقا",42],["يوحنا",43]];
+function ordinal(n){n=n.replace(/القراءه الاولي/g,"");if(/الثالثه|الثالث/.test(n))return 3;if(/الثانيه|الثاني/.test(n))return 2;if(/الاولي|الاول/.test(n))return 1;return 1;}
+function detectBook(s,kind){
+  var n=norm(s),i;
+  if(kind==="gsp"){for(i=0;i<GOSP.length;i++)if(n.indexOf(GOSP[i][0])>=0)return GOSP[i][1];return null;}
+  for(i=0;i<BOOKS.length;i++)if(n.indexOf(BOOKS[i][0])>=0)return BOOKS[i][1]+(BOOKS[i][2]?ordinal(n)-1:0);
+  if(n.indexOf("يوحنا")>=0)return 61+ordinal(n);
+  return null;
+}
+function parseRef(s){
+  s=latinDigits(s).replace(/[\u200e\u200f\u202a-\u202e]/g,"").replace(/[–—‐]/g,"-").replace(/[،؛;]/g,",");
+  var runs=s.match(/\d[\d\s:\-.,]*\d/g); if(!runs)return null;
+  var r=null; for(var i=runs.length-1;i>=0;i--)if(runs[i].indexOf(":")>=0){r=runs[i];break;}
+  if(!r)return null; r=r.replace(/\s+/g,"");
+  if(!/^\d+:/.test(r)){ var tk=r.match(/\d+|[^\d]/g); r=tk.reverse().join(""); }
+  if(!/^\d+:/.test(r))return null;
+  var segs=[],ch=0,parts=r.split(/[,.]/);
+  parts.forEach(function(p){ if(!p)return;
+    var m;
+    if((m=p.match(/^(\d+):(\d+)-(\d+):(\d+)$/))){segs.push({c1:+m[1],v1:+m[2],c2:+m[3],v2:+m[4]});ch=+m[3];}
+    else if((m=p.match(/^(\d+):(\d+)(?:-(\d+))?$/))){ch=+m[1];var a=+m[2],b=m[3]?+m[3]:a;segs.push({c1:ch,v1:Math.min(a,b),c2:ch,v2:Math.max(a,b)});}
+    else if((m=p.match(/^(\d+)(?:-(\d+))?$/))&&ch){var x=+m[1],y=m[2]?+m[2]:x;segs.push({c1:ch,v1:Math.min(x,y),c2:ch,v2:Math.max(x,y)});}
+  });
+  if(!segs.length)return null;
+  segs.sort(function(a,b){return a.c1-b.c1||a.v1-b.v1});
+  return segs;
+}
+var GN={ar:["متّى","مرقس","لوقا","يوحنّا"],fr:["Matthieu","Marc","Luc","Jean"],en:["Matthew","Mark","Luke","John"]};
+function epTitle(b){
+  var paul={45:["إلى أهل رومية","aux Romains","to the Romans"],46:["الأولى إلى أهل كورنثوس","première … aux Corinthiens","First Epistle … to the Corinthians"],47:["الثانية إلى أهل كورنثوس","deuxième … aux Corinthiens","Second Epistle … to the Corinthians"],
+   48:["إلى أهل غلاطية","aux Galates","to the Galatians"],49:["إلى أهل أفسس","aux Éphésiens","to the Ephesians"],50:["إلى أهل فيلبّي","aux Philippiens","to the Philippians"],51:["إلى أهل كولوسّي","aux Colossiens","to the Colossians"],
+   52:["الأولى إلى أهل تسالونيكي","première … aux Thessaloniciens","First Epistle … to the Thessalonians"],53:["الثانية إلى أهل تسالونيكي","deuxième … aux Thessaloniciens","Second Epistle … to the Thessalonians"],
+   54:["الأولى إلى تلميذه طيموثاوس","première … à Timothée","First Epistle … to Timothy"],55:["الثانية إلى تلميذه طيموثاوس","deuxième … à Timothée","Second Epistle … to Timothy"],
+   56:["إلى تلميذه تيطس","à Tite","to Titus"],57:["إلى فيلمون","à Philémon","to Philemon"],58:["إلى العبرانيّين","aux Hébreux","to the Hebrews"]};
+  if(paul[b]){var p=paul[b],fr,en;
+    if(p[1].indexOf("…")>=0){var f=p[1].split(" … ");fr="Lecture de la "+f[0]+" Épître de saint Paul apôtre "+f[1];}else fr="Lecture de l'Épître de saint Paul apôtre "+p[1];
+    if(p[2].indexOf("…")>=0){var e=p[2].split(" … ");en="A reading from the "+e[0]+" of Saint Paul the Apostle "+e[1];}else en="A reading from the Epistle of Saint Paul the Apostle "+p[2];
+    return {ar:"فصلٌ من رسالة بولس الرسول "+p[0],fr:fr,en:en};}
+  var o={44:{ar:"فصلٌ من أعمال الرسل القدّيسين",fr:"Lecture des Actes des saints Apôtres",en:"A reading from the Acts of the holy Apostles"},
+   59:{ar:"فصلٌ من رسالة القدّيس يعقوب الرسول الجامعة",fr:"Lecture de l'Épître catholique de saint Jacques apôtre",en:"A reading from the Catholic Epistle of Saint James the Apostle"},
+   60:{ar:"فصلٌ من رسالة القدّيس بطرس الرسول الجامعة الأولى",fr:"Lecture de la première Épître catholique de saint Pierre apôtre",en:"A reading from the First Catholic Epistle of Saint Peter the Apostle"},
+   61:{ar:"فصلٌ من رسالة القدّيس بطرس الرسول الجامعة الثانية",fr:"Lecture de la deuxième Épître catholique de saint Pierre apôtre",en:"A reading from the Second Catholic Epistle of Saint Peter the Apostle"},
+   62:{ar:"فصلٌ من رسالة القدّيس يوحنّا الرسول الجامعة الأولى",fr:"Lecture de la première Épître catholique de saint Jean apôtre",en:"A reading from the First Catholic Epistle of Saint John the Apostle"},
+   63:{ar:"فصلٌ من رسالة القدّيس يوحنّا الرسول الجامعة الثانية",fr:"Lecture de la deuxième Épître catholique de saint Jean apôtre",en:"A reading from the Second Catholic Epistle of Saint John the Apostle"},
+   64:{ar:"فصلٌ من رسالة القدّيس يوحنّا الرسول الجامعة الثالثة",fr:"Lecture de la troisième Épître catholique de saint Jean apôtre",en:"A reading from the Third Catholic Epistle of Saint John the Apostle"},
+   65:{ar:"فصلٌ من رسالة القدّيس يهوذا الرسول الجامعة",fr:"Lecture de l'Épître catholique de saint Jude apôtre",en:"A reading from the Catholic Epistle of Saint Jude the Apostle"}};
+  return o[b]||null;
+}
+function readTitle(kind,r,L){
+  if(kind==="gsp"&&r.book>=40&&r.book<=43){var i=r.book-40;
+    return {ar:"فصلٌ شريفٌ من بشارة القدّيس "+GN.ar[i]+" الإنجيليّ البشير.",fr:"Lecture du saint Évangile selon saint "+GN.fr[i]+".",en:"A reading from the holy Gospel according to Saint "+GN.en[i]+"."}[L];}
+  if(kind==="ep"&&r.book){var t=epTitle(r.book);if(t)return t[L];}
+  if(L==="ar")return (r.lt||"").split("\n")[0]||"";
+  return kind==="ep"?(L==="fr"?"Lecture de l'Épître":"A reading from the Epistle"):(L==="fr"?"Lecture du saint Évangile":"A reading from the holy Gospel");
+}
+var BN={fr:{1:"Genèse",2:"Exode",20:"Proverbes",23:"Isaïe",26:"Ézéchiel",40:"Matthieu",41:"Marc",42:"Luc",43:"Jean",44:"Actes",45:"Romains",46:"1 Corinthiens",47:"2 Corinthiens",48:"Galates",49:"Éphésiens",50:"Philippiens",51:"Colossiens",52:"1 Thessaloniciens",53:"2 Thessaloniciens",54:"1 Timothée",55:"2 Timothée",56:"Tite",57:"Philémon",58:"Hébreux",59:"Jacques",60:"1 Pierre",61:"2 Pierre",62:"1 Jean",63:"2 Jean",64:"3 Jean",65:"Jude"},
+        en:{1:"Genesis",2:"Exodus",20:"Proverbs",23:"Isaiah",26:"Ezekiel",40:"Matthew",41:"Mark",42:"Luke",43:"John",44:"Acts",45:"Romans",46:"1 Corinthians",47:"2 Corinthians",48:"Galatians",49:"Ephesians",50:"Philippians",51:"Colossians",52:"1 Thessalonians",53:"2 Thessalonians",54:"1 Timothy",55:"2 Timothy",56:"Titus",57:"Philemon",58:"Hebrews",59:"James",60:"1 Peter",61:"2 Peter",62:"1 John",63:"2 John",64:"3 John",65:"Jude"}};
+function refLabel(r,L){
+  var sep=L==="fr"?",":":";
+  return (BN[L][r.book]||"")+" "+r.segs.map(function(s){return s.c1===s.c2?(s.c1+sep+" "+s.v1+(s.v2!==s.v1?"-"+s.v2:"")):(s.c1+sep+s.v1+" – "+s.c2+sep+s.v2)}).join("; ").replace(/ (\d+)[,:] /g," $1"+sep);
+}
+
+var RD={},TR={};
+function mkReading(kind,text,st,lt){
+  text=cleanText(text); if(!text||text.length<40)return null;
+  st=cleanText(st); lt=cleanText(lt);
+  if(PROK.test(norm(text)))return null;
+  return {text:text,ref:st,lt:lt,book:detectBook(lt+" "+st+" "+text.slice(0,120),kind),segs:parseRef(st)||parseRef(lt)};
+}
+function viaApi(d){
+  var y=d.replace(/-/g,"");
+  function q(t,c){return fetchText(EVZ+"?date="+y+"&type="+t+"&lang=BYA"+(c?"&content="+c:"")).then(htmlToText).catch(function(){return ""});}
+  return Promise.all([q("reading","FR"),q("reading_st","FR"),q("reading_lt","FR"),q("reading","GSP"),q("reading_st","GSP"),q("reading_lt","GSP"),q("liturgic_t","")])
+   .then(function(a){return {raw:a,day:cleanText(a[6]).split("\n")[0]||"",ep:mkReading("ep",a[0],a[1],a[2]),gsp:mkReading("gsp",a[3],a[4],a[5])};});
+}
+function viaPage(d){
+  return fetchText(SITE+"/"+d).then(function(h){
+    var lines=htmlToText(h).split("\n"),nn=lines.map(norm);
+    function head(i,re){return nn[i].length<45&&re.test(nn[i]);}
+    function section(start,endRe){var out=[];for(var i=start+1;i<lines.length;i++){if(head(i,endRe))break;out.push(lines[i]);}return out;}
+    var iF=-1,iG=-1,i;
+    for(i=0;i<nn.length;i++)if(head(i,/^القراءه الاولي/)){iF=i;break;}
+    for(i=Math.max(0,iF+1);i<nn.length;i++)if(head(i,/^(الانجيل|انجيل اليوم)\s*[:：]?$/)){iG=i;break;}
+    function split(arr,kind){
+      arr=cleanText(arr.join("\n")).split("\n"); if(!arr[0])return null;
+      var k=-1; for(var j=0;j<Math.min(4,arr.length);j++)if(/\d\s*[:：]\s*\d|\d\s*-\s*\d/.test(latinDigits(arr[j]))&&arr[j].length<120){k=j;break;}
+      var ref=k>=0?arr.slice(0,k+1).join(" "):"",text=arr.slice(k+1).join("\n");
+      return mkReading(kind,text,ref,ref);
+    }
+    var ep=iF>=0?split(section(iF,/^(المزمور|القراءه الثانيه|الانجيل|بروكيمن|البروكيمن|هللويا|الهللويا)/),"ep"):null;
+    var gs=iG>=0?split(section(iG,/^(التعليق|تعليق|القديس|قديس اليوم|عيد|شارك|لتلقي|انتسب)/),"gsp"):null;
+    return {ep:ep,gsp:gs,day:"",raw:[DEBUG?lines.slice(0,80).join("\n"):""]};
+  });
+}
+function loadReadings(d,force){
+  if(!force&&RD[d])return;
+  var c=!force&&store.get("rd3_"+d); if(c&&c.ep&&c.gsp){RD[d]=c;return;}
+  RD[d]={status:"loading"};
+  viaApi(d).catch(function(){return null}).then(function(a){
+    if(a&&a.ep&&a.gsp)return a;
+    return viaPage(d).then(function(b){return {ep:(a&&a.ep)||b.ep,gsp:(a&&a.gsp)||b.gsp,day:(a&&a.day)||"",raw:(a&&a.raw)||b.raw};}).catch(function(){return a;});
+  }).then(function(res){
+    if(res&&(res.ep||res.gsp)){res.status="ok";RD[d]=res;var keep={status:"ok",ep:res.ep,gsp:res.gsp,day:res.day};if(res.ep&&res.gsp)store.set("rd3_"+d,keep);if(DEBUG)RD[d].raw=res.raw;}
+    else RD[d]={status:"error",raw:res&&res.raw};
+    refresh();
+  });
+}
+function getChapter(tr,b,c){
+  var k="bb_"+tr+"_"+b+"_"+c,s=store.get(k); if(s)return Promise.resolve(s);
+  return fetchText("https://api.getbible.net/v2/"+tr+"/"+b+"/"+c+".json").then(function(t){
+    var j=JSON.parse(t),vs=j.verses||j; if(!Array.isArray(vs))vs=Object.keys(vs).map(function(x){return vs[x]});
+    var out=vs.map(function(v){return [+v.verse,String(v.text||"").replace(/[¶]/g,"").trim()]}); store.set(k,out); return out;});
+}
+function loadTrans(kind,L){
+  var r=RD[S.date]&&RD[S.date][kind],key=S.date+kind+L; if(!r||TR[key])return;
+  TR[key]={status:"loading"};
+  var chs=[]; r.segs.forEach(function(s){for(var c=s.c1;c<=s.c2;c++)if(chs.indexOf(c)<0)chs.push(c);});
+  Promise.all(chs.map(function(c){return getChapter(CFG.bible[L],r.book,c).then(function(v){return [c,v]})})).then(function(all){
+    var map={}; all.forEach(function(x){map[x[0]]=x[1]});
+    var out=[]; r.segs.forEach(function(s){for(var c=s.c1;c<=s.c2;c++){(map[c]||[]).forEach(function(v){
+      var ok=(s.c1===s.c2)?(v[0]>=s.v1&&v[0]<=s.v2):(c===s.c1?v[0]>=s.v1:(c===s.c2?v[0]<=s.v2:true)); if(ok)out.push({c:c,v:v[0],t:v[1]});});}});
+    TR[key]=out.length?{status:"ok",v:out}:{status:"error"}; refresh();
+  }).catch(function(){TR[key]={status:"error"};refresh();});
+}
+function failBox(L,msg){
+  return '<div class="warn">'+(msg||T.fail[L])+'<br><button data-act="retry">↻ '+T.retry[L]+'</button> <a class="cta" target="_blank" rel="noopener" href="'+SITE+'/'+S.date+'">'+T.open[L]+' ↗</a></div>';
+}
+function readingBody(kind,L){
+  var st=RD[S.date];
+  if(!st||st.status==="loading")return '<div class="warn">⏳ '+T.loading[L]+'</div>';
+  var dbg=DEBUG&&st.raw?'<pre class="dbg">'+esc((st.raw||[]).join("\n----\n"))+'</pre>':"";
+  if(st.status==="error"||!st[kind])return failBox(L)+dbg;
+  var r=st[kind],title=readTitle(kind,r,L),role=kind==="ep"?"L":"P",R=ROLE[role];
+  var head='<div class="who '+R.c+'"><b>'+R[L]+'</b><span>'+R.i+'</span><span>'+R.n[L]+'</span></div><div class="rdt">'+esc(title)+'</div>';
+  if(L==="ar")return '<div class="rd" dir="rtl">'+head+'<div class="ref">'+esc(r.ref)+'</div>'+r.text.split("\n").map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+'</div>'+dbg;
+  if(!r.book||!r.segs)return failBox(L,T.notr[L])+dbg;
+  var key=S.date+kind+L,tr=TR[key];
+  if(!tr){loadTrans(kind,L);tr=TR[key];}
+  if(tr.status==="loading")return '<div class="rd">'+head+'<div class="warn">⏳ '+T.loading[L]+'</div></div>';
+  if(tr.status==="error")return failBox(L,T.notr[L])+dbg;
+  var html="",lastC=null;
+  tr.v.forEach(function(v){html+=(lastC!==null&&v.c!==lastC?"</p><p>":"")+'<sup>'+(v.c!==lastC&&r.segs.length&&r.segs[0].c1!==r.segs[r.segs.length-1].c2?v.c+":":"")+v.v+'</sup> '+esc(v.t)+' ';lastC=v.c;});
+  return '<div class="rd" dir="ltr">'+head+'<div class="ref">'+esc(refLabel(r,L))+'</div><p>'+html+'</p></div>'+dbg;
+}
+function readingPage(kind,L){
+  loadReadings(S.date);
+  if(kind==="ep")return blocksHTML([P("Soyons attentifs !","Let us be attentive!","لنُصغِ.","Proskhomen."),P("Sagesse !","Wisdom!","الحكمة.","Sofia!")],L)+
+    readingBody("ep",L)+
+    blocksHTML([P("Paix à toi, lecteur.","Peace be with you, reader.","السلامُ لكَ أيّها القارئ.","Irini si to anaghinoskonti."),
+      C("Allilouïa, Allilouïa, Allilouïa.","Alleluia, Alleluia, Alleluia.","هلّلويا، هلّلويا، هلّلويا.","Allilouïa, Allilouïa, Allilouïa.","Halleluya, Halleluya, Halleluya.")],L);
+  return blocksHTML([P("Sagesse ! Debout ! Écoutons le saint Évangile. Paix à vous tous !","Wisdom! Stand upright! Let us listen to the holy Gospel. Peace be with you all!","الحكمة. فلنستقمْ ولنسمعِ الإنجيلَ المقدّس. السلامُ لجميعكم.","Sofia! Orthi! Akoussomen tou ayiou Evangéliou. Irini pasi."),ES,
+     C("Gloire à toi, Seigneur, gloire à toi.","Glory to You, O Lord, glory to You.","المجدُ لكَ يا ربّ، المجدُ لك.","Dhoxa si, Kyrié, dhoxa si.","Al-majdou laka ya Rabb, al-majdou lak.")],L)+
+    readingBody("gsp",L)+
+    blocksHTML([C("Gloire à toi, Seigneur, gloire à toi.","Glory to You, O Lord, glory to You.","المجدُ لكَ يا ربّ، المجدُ لك.","Dhoxa si, Kyrié, dhoxa si.","Al-majdou laka ya Rabb, al-majdou lak.")],L);
+}
+
+/* ===================== ÉCRANS ===================== */
+var app=document.getElementById("app");
+function logoFail(img){img.outerHTML=logoSVG();}
+function logoSVG(){var c="#1d2f4f";return '<svg class="logo" viewBox="0 0 200 200" role="img" aria-label="Saint-Julien-le-Pauvre"><circle cx="100" cy="100" r="96" fill="#fff" stroke="'+c+'" stroke-width="4"/><circle cx="100" cy="100" r="88" fill="none" stroke="'+c+'" stroke-width="1.5"/><path d="M110 34v18M103 40h14" stroke="'+c+'" stroke-width="3"/><path d="M72 92 110 58 148 92Z" fill="none" stroke="'+c+'" stroke-width="3"/><rect x="76" y="92" width="68" height="56" fill="none" stroke="'+c+'" stroke-width="3"/><circle cx="110" cy="76" r="8" fill="none" stroke="'+c+'" stroke-width="2"/><rect x="101" y="116" width="18" height="32" fill="'+c+'"/><rect x="40" y="64" width="34" height="84" fill="none" stroke="'+c+'" stroke-width="3"/><path d="M50 116v-16a7 7 0 0 1 14 0v16Z" fill="none" stroke="'+c+'" stroke-width="2"/><path d="M30 150h140" stroke="'+c+'" stroke-width="2"/><text x="100" y="172" text-anchor="middle" font-size="12" font-family="Georgia,serif" fill="'+c+'">ST. JULIEN LE PAUVRE</text></svg>';}
+function renderHome(){
+  document.documentElement.lang="fr";document.documentElement.dir="ltr";
+  var today=parisToday(),sun=nextSunday(today),tn=toneOf(S.date),rd=RD[S.date];
+  var day=rd&&rd.status==="ok"&&rd.day?esc(rd.day):(rd&&rd.status==="loading"?"…":"");
+  app.innerHTML='<div class="home">'+
+   '<img class="logo" src="'+esc(CFG.logo)+'" alt="Saint-Julien-le-Pauvre" onerror="logoFail(this)">'+
+   '<div class="ttl"><div class="t1">La Divine Liturgie de saint Jean Chrysostome</div><div class="t2">The Divine Liturgy of Saint John Chrysostom</div><div class="t3" dir="rtl">القدّاس الإلهيّ للقدّيس يوحنّا الذهبيّ الفم</div></div>'+
+   '<div class="datebox"><div class="dl">'+fmtDate(S.date,"fr")+'</div><div class="dl">'+fmtDate(S.date,"en")+'</div><div class="dl" dir="rtl">'+fmtDate(S.date,"ar")+'</div>'+
+   '<div class="lday" dir="rtl">'+day+'</div><div class="tone">Ton '+tn+' · Tone '+tn+' · اللحن '+tn+'</div>'+
+   '<div class="dbtn"><button data-act="today" class="'+(S.date===today?"on":"")+'">📅 Aujourd\'hui · Today · اليوم<br><small>'+dmy(today)+'</small></button>'+
+   '<button data-act="sun" class="'+(S.date===sun&&S.date!==today?"on":"")+'">✝ Dimanche prochain · Next Sunday · الأحد القادم<br><small>'+dmy(sun)+'</small></button>'+
+   '<label>🗓 <input type="date" id="dpick" value="'+S.date+'"></label></div></div>'+
+   '<div class="choose">Choisissez votre langue · Choose your language · <span dir="rtl">اختر لغتك</span></div>'+
+   '<div class="langs"><button data-act="go" data-l="fr"><span class="sym s-fr">Fr</span> Français</button><button data-act="go" data-l="en"><span class="sym s-en">En</span> English</button><button data-act="go" data-l="ar"><span class="sym s-ar">ع</span> العربيّة</button></div>'+
+   '<div class="foot"><b>Paroisse grecque-melkite catholique Saint-Julien-le-Pauvre</b><br>1, rue Saint-Julien-le-Pauvre – 75005 Paris<br>Secrétariat : 79, rue Galande – 75005 Paris<br>☎ <a href="tel:+33143545216">+33 1 43 54 52 16</a> · ✉ <a href="mailto:secretariat@sjlpmelkites.fr">secretariat@sjlpmelkites.fr</a><br>🌐 <a href="https://www.sjlp-paris.org/" target="_blank" rel="noopener">www.sjlp-paris.org</a> · 📍 <a href="https://maps.google.com/?q=Saint-Julien-le-Pauvre+Paris" target="_blank" rel="noopener">Plan</a><br>Ⓜ Saint-Michel · Maubert-Mutualité · Cluny-La Sorbonne<br><small>Lectures : alingilalyawmi.org (calendrier byzantin) · Bible : Louis Segond 1910, King James (domaine public)</small></div></div>';
+  loadReadings(S.date);
+}
+function renderMass(){
+  var L=S.lang,pg=PAGES[S.page-1],prev=PAGES[S.page-2],tot=PAGES.length;
+  document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+  var body;try{body=pg.fn?pg.fn(L):blocksHTML(pg.b,L);}catch(e){body='<div class="warn">'+esc(e.message)+'</div>';showErr(e.message);}
+  var changed=prev&&prev.p!==pg.p,st=pg.p==="S";
+  var post='<div class="post '+pg.p+(changed?' pulse':'')+'">'+(st?"🧍":"🪑")+' '+(changed?(st?T.standNow[L]:T.sitNow[L])+' – ':'')+(st?T.stand[L]:T.sit[L])+
+    ' <small>· '+(st?"Debout · Stand · وقوف":"Assis · Sit · جلوس")+'</small></div>';
+  app.innerHTML='<header class="bar"><button data-act="home" title="Accueil">⌂</button><div class="grow">'+dmy(S.date)+'</div>'+
+    '<button data-act="fs-">A−</button><button data-act="fs+">A+</button><button data-act="grey" title="Traductions">'+(S.grey?"👁":"🚫")+'</button>'+
+    '<button data-act="dark">🌙</button><button data-act="help">?</button><button data-act="langmenu">🌐</button></header>'+
+    '<main class="page" data-bg="'+pg.bg+'">'+post+'<h2 class="pt">'+esc(pg.t[L])+'</h2>'+body+'</main>'+
+    '<nav class="nav"><div dir="ltr"><button data-act="prev" '+(S.page<=1?"disabled":"")+'>◀</button><span>'+S.page+' / '+tot+'</span><button data-act="next" '+(S.page>=tot?"disabled":"")+'>▶</button></div></nav>';
+  window.scrollTo(0,0);
+}
+function modal(html){var m=document.createElement("div");m.className="modal";m.innerHTML='<div>'+html+'</div>';m.addEventListener("click",function(e){if(e.target===m||e.target.closest("[data-close]"))m.remove();});document.body.appendChild(m);return m;}
+function helpModal(){var L=S.lang,h='<h3>?</h3>';
+  ["P","C","L","F"].forEach(function(k){var R=ROLE[k];h+='<div class="lg"><span class="who '+R.c+'"><b>'+R[L]+'</b></span>'+R.i+' '+R.n.fr+' · '+R.n.en+' · '+R.n.ar+'</div>';});
+  h+='<hr><div class="lg"><span class="sym s-fr">Fr</span> Français</div><div class="lg"><span class="sym s-en">En</span> English</div><div class="lg"><span class="sym s-ar">ع</span> العربيّة</div><div class="lg"><span class="sym s-gr">Ω</span> Grec (translittération) · Greek</div><div class="lg"><span class="sym s-az">3a</span> Arabizi (arabe en lettres latines)</div><div class="lg"><span class="sym s-la">La</span> Latin</div>';
+  h+='<hr><div class="lg">🧍 Debout · Stand · وقوف</div><div class="lg">🪑 Assis · Sit · جلوس</div><p><button class="cta" data-close>OK</button></p>';modal(h);}
+function langModal(){modal('<h3>🌐 Langue · Language · اللغة</h3><div class="langs"><button data-act="setlang" data-l="fr" data-close><span class="sym s-fr">Fr</span> Français</button><button data-act="setlang" data-l="en" data-close><span class="sym s-en">En</span> English</button><button data-act="setlang" data-l="ar" data-close><span class="sym s-ar">ع</span> العربيّة</button></div>');}
+
+/* ===================== NAVIGATION ===================== */
+function go(L,p){S.lang=L;S.page=Math.max(1,Math.min(PAGES.length,p));store.set("lang",L);var h="#"+L+"-"+S.page;if(location.hash!==h)location.hash=h;else renderMass();}
+function route(){var m=location.hash.match(/^#(fr|en|ar)-(\d+)$/);if(m){S.lang=m[1];S.page=Math.max(1,Math.min(PAGES.length,+m[2]));loadReadings(S.date);renderMass();}else renderHome();}
+function refresh(){var m=location.hash.match(/^#(fr|en|ar)-(\d+)$/);if(m){var pg=PAGES[S.page-1];if(pg&&pg.kind){var y=window.scrollY;renderMass();window.scrollTo(0,y);}}else renderHome();}
+function setDate(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;S.date=d;renderHome();}
+function applyFS(){document.documentElement.style.setProperty("--fs",S.fs);document.body.classList.toggle("dark",S.dark);}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-act]");if(!t)return;var a=t.getAttribute("data-act");
+  if(a==="go")go(t.getAttribute("data-l"),1);
+  else if(a==="setlang")go(t.getAttribute("data-l"),S.page);
+  else if(a==="today")setDate(parisToday());
+  else if(a==="sun")setDate(nextSunday(parisToday()));
+  else if(a==="home"){location.hash="#home";}
+  else if(a==="prev")go(S.lang,S.page-1);
+  else if(a==="next")go(S.lang,S.page+1);
+  else if(a==="fs+"){S.fs=Math.min(1.6,+(S.fs+0.1).toFixed(2));store.set("fs",S.fs);applyFS();}
+  else if(a==="fs-"){S.fs=Math.max(0.8,+(S.fs-0.1).toFixed(2));store.set("fs",S.fs);applyFS();}
+  else if(a==="grey"){S.grey=!S.grey;store.set("grey",S.grey);renderMass();}
+  else if(a==="dark"){S.dark=!S.dark;store.set("dark",S.dark);applyFS();}
+  else if(a==="help")helpModal();
+  else if(a==="langmenu")langModal();
+  else if(a==="retry"){store.del("rd3_"+S.date);Object.keys(TR).forEach(function(k){if(k.indexOf(S.date)===0)delete TR[k]});loadReadings(S.date,true);renderMass();}
+  else if(a==="copy"){var v=CFG.iban.replace(/\s/g,""),ok=t.getAttribute("data-ok");
+    var done=function(){t.textContent=ok;};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(done,function(){prompt("IBAN",v)});else prompt("IBAN",v);}
+});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="dpick")setDate(e.target.value);});
+document.addEventListener("keydown",function(e){if(!/^#(fr|en|ar)-/.test(location.hash))return;if(e.key==="ArrowRight")go(S.lang,S.lang==="ar"?S.page-1:S.page+1);if(e.key==="ArrowLeft")go(S.lang,S.lang==="ar"?S.page+1:S.page-1);});
+var tx0=null,ty0=null;
+document.addEventListener("touchstart",function(e){if(e.touches.length===1){tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;}},{passive:true});
+document.addEventListener("touchend",function(e){if(tx0===null||!/^#(fr|en|ar)-/.test(location.hash))return;var dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;tx0=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){var fwd=dx<0;if(S.lang==="ar")fwd=!fwd;go(S.lang,S.page+(fwd?1:-1));}},{passive:true});
+window.addEventListener("hashchange",route);
+
+/* ===================== DÉMARRAGE ===================== */
+try{applyFS();route();}catch(e){showErr("Démarrage : "+e.message);}
+</script>
 </body>
 </html>
