@@ -792,7 +792,7 @@ function refresh(){var m=location.hash.match(/^#(fr|en|ar)-(\d+)$/);if(m){var pg
 function setDate(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;S.date=d;renderHome();}
 function applyFS(){document.documentElement.style.setProperty("--fs",S.fs);document.body.classList.toggle("dark",S.dark);}
 /* ===================== SUIVI DE LA LECTURE (prototype) ===================== */
-var FOL={on:false,rec:null,idx:-1,lang:null,timer:null,msg:""};
+var FOL={on:false,rec:null,idx:-1,lang:null,timer:null,msg:"",synced:false,lastMatch:0};
 function folLang(){return FOL.lang||(S.lang==="ar"?"ar-SA":"fr-FR");}
 function folSpeechOK(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 function folNorm(t){
@@ -815,14 +815,25 @@ function folSet(i){
 function folMatch(text){
   var words=folNorm(text).split(" ").filter(function(w){return w.length>=3;}).slice(-8);
   if(words.length<3)return;
-  var L=folLines(),from=Math.max(0,FOL.idx),to=Math.min(L.length-1,from+8),best=-1,bestScore=0;
-  for(var i=from;i<=to;i++){
+  var L=folLines(),lo,hi,need;
+  if(FOL.synced&&Date.now()-FOL.lastMatch<20000){
+    lo=Math.max(0,FOL.idx);hi=Math.min(L.length-1,lo+8);need=0.5;
+  }else{
+    // Not synced (just started, joined late, or silence): search the whole page, need more words to be sure
+    if(words.length<4)return;
+    lo=0;hi=L.length-1;need=0.6;
+  }
+  var best=-1,bestScore=0;
+  for(var i=lo;i<=hi;i++){
     var hay=" "+folNorm(L[i].textContent)+" ";
     var hits=words.filter(function(w){return hay.indexOf(w)>=0;}).length;
     var score=hits/words.length;
     if(score>bestScore){bestScore=score;best=i;}
   }
-  if(best>=0&&bestScore>=0.5&&best!==FOL.idx)folSet(best);
+  if(best>=0&&bestScore>=need){
+    FOL.synced=true;FOL.lastMatch=Date.now();
+    if(best!==FOL.idx)folSet(best);else updateFolBar();
+  }
 }
 function folStart(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -845,15 +856,22 @@ function toggleFollow(){
   FOL.msg="";
   if(FOL.on){folStop();}
   else if(!folSpeechOK()){FOL.msg="Écoute non disponible · غير متاح";}
-  else{FOL.on=true;folStart();if(FOL.idx<0)folSet(0);}
+  else{FOL.on=true;FOL.synced=false;FOL.lastMatch=0;FOL.idx=-1;folClear();folStart();}
   var fb=document.querySelector('[data-act="follow"]');if(fb)fb.textContent=FOL.on?"⏹":"🎙";
   updateFolBar();
 }
+document.addEventListener("click",function(e){
+  if(!FOL.on||!e.target.closest)return;
+  var el=e.target.closest("main.page .main, main.page .ar-line, main.page .rd p");
+  if(!el)return;
+  var i=folLines().indexOf(el);
+  if(i>=0){FOL.synced=true;FOL.lastMatch=Date.now();folSet(i);}
+});
 function updateFolBar(){
   var b=document.getElementById("folbar");
   if(!b){b=document.createElement("div");b.id="folbar";b.className="folbar";document.body.appendChild(b);}
   if(!FOL.on&&FOL.idx<0&&!FOL.msg){b.style.display="none";return;}
-  var n=folLines().length,status=FOL.msg||(FOL.on?"Suivi en direct":"Suivi arrêté")+(FOL.idx>=0?" · "+(FOL.idx+1)+"/"+n:"");
+  var n=folLines().length,status=FOL.msg||(FOL.on?(FOL.idx<0?"Écoute en cours…":"Suivi en direct · "+(FOL.idx+1)+"/"+n):"Suivi arrêté");
   b.style.display="flex";
   b.innerHTML='<button data-act="fprev" aria-label="Ligne précédente">▲</button><span>'+esc(status)+'</span>'+
     '<button data-act="fnext" aria-label="Ligne suivante">▼</button><button data-act="flang" title="Langue d\'écoute">'+(folLang()==="ar-SA"?"ع":"Fr")+'</button>'+
